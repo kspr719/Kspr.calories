@@ -419,6 +419,35 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .layers button,.chip{border-color:#8B5CF6}
 </style>
 
+<style>
+/* Écran principal plus compact, petits textes plus lisibles */
+.wrap{gap:20px}
+.big{font-size:clamp(60px,19vw,88px)}
+.hero{gap:10px;padding:16px 18px}
+.streak{padding:12px 16px}
+.streak .sl strong{font-size:40px}
+.mnote,.streak .sl span,.sub,.mval small,.cl .kc{font-size:13px}
+.mnote{font-family:var(--font-body)}
+.constel text{font-size:13px}
+</style>
+<style>
+/* Tout le bilan du jour dans une seule carte */
+.hero{border-radius:28px;padding:18px;gap:12px;background:linear-gradient(160deg,#221a3d,#110f1b 65%)}
+.hero .big{text-align:center;font-weight:600}
+.hero .row{justify-content:center}
+.hero .bar{height:10px}
+.stats{border-top:0;text-align:center}
+.stats > div{padding:0}
+.stats dd{justify-content:center;font-size:22px}
+.duo{gap:10px}
+.mini{background:rgba(0,0,0,.35);border:0;padding:12px;gap:8px}
+#protNote,#waterL{display:none}
+.wbtns .sq2{flex:1}
+#goalForm[hidden] ~ #tdeeNote{display:none}
+.chal summary{list-style:none;cursor:pointer;min-height:28px;align-items:center}
+.chal summary::-webkit-details-marker{display:none}
+.chal[open] .cl{margin-top:8px}
+</style>
 </head>
 <body>
 <main class="wrap" id="app">
@@ -492,16 +521,6 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 
   <section class="chal" id="bilan" aria-live="polite" hidden></section>
 
-  <section class="streak" aria-label="Série de jours">
-    <div class="sl">
-      <strong id="stNum">0</strong>
-      <span id="stLab">jour d'affilée</span>
-      <em class="rank" id="stRank"></em>
-    </div>
-    <svg class="constel" id="constel" viewBox="0 0 280 64" role="img" aria-label="Les 7 derniers jours"></svg>
-    <p class="mnote" id="stNote"></p>
-  </section>
-
   <section class="hero" aria-label="Bilan du jour">
     <div class="row"><span class="cap" id="restLabel">Reste aujourd'hui</span><span class="cap">kcal</span></div>
     <div class="big" id="rest" aria-live="polite">1 875</div>
@@ -510,6 +529,24 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       <div><dt class="cap">Mangé</dt><dd><span id="eaten">0</span><span class="unit">kcal</span></dd></div>
       <div><dt class="cap">Objectif</dt><dd><button type="button" class="goalbtn" id="goalBtn" aria-expanded="false" aria-controls="goalForm">1 875</button><span class="unit">kcal</span></dd></div>
     </dl>
+    <div class="duo" role="group" aria-label="Protéines et eau">
+    <div class="mini">
+      <span class="cap">Protéines</span>
+      <div class="mval"><span id="protVal">0</span><small>/ <span id="protGoal">150</span> g</small></div>
+      <div class="bar" aria-hidden="true"><i id="protBar"></i></div>
+      <p class="mnote" id="protNote"></p>
+    </div>
+    <div class="mini">
+      <span class="cap">Eau</span>
+      <div class="mval"><span id="waterVal">0</span><small>/ <span id="waterGoal">8</span> verres</small></div>
+      <div class="bar" aria-hidden="true"><i id="waterBar"></i></div>
+      <div class="wbtns">
+        <button type="button" class="sq2" id="waterMinus" aria-label="Retirer un verre">−</button>
+        <span class="mnote" id="waterL">0 L</span>
+        <button type="button" class="sq2" id="waterPlus" aria-label="Ajouter un verre">+</button>
+      </div>
+    </div>
+  </div>
     <form class="goalform" id="goalForm" hidden>
       <label class="cap" for="goalInput">Nouvel objectif quotidien (kcal)</label>
       <input id="goalInput" type="text" inputmode="numeric" autocomplete="off">
@@ -569,30 +606,21 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     </div>
   </section>
 
-  <section class="chal" aria-label="Défis du jour">
-    <div class="row"><span class="cap">Défis du jour</span><span class="burn" id="burn">0 kcal dépensées</span></div>
-    <ul class="cl" id="chalList"></ul>
-    <p class="mnote" id="chalNote">Coche chaque défi une fois terminé. Les calories sont des estimations.</p>
+  <section class="streak" aria-label="Série de jours">
+    <div class="sl">
+      <strong id="stNum">0</strong>
+      <span id="stLab">jour d'affilée</span>
+      <em class="rank" id="stRank"></em>
+    </div>
+    <svg class="constel" id="constel" viewBox="0 0 280 64" role="img" aria-label="Les 7 derniers jours"></svg>
+    <p class="mnote" id="stNote"></p>
   </section>
 
-  <section class="duo" aria-label="Protéines et eau">
-    <div class="mini">
-      <span class="cap">Protéines</span>
-      <div class="mval"><span id="protVal">0</span><small>/ <span id="protGoal">150</span> g</small></div>
-      <div class="bar" aria-hidden="true"><i id="protBar"></i></div>
-      <p class="mnote" id="protNote"></p>
-    </div>
-    <div class="mini">
-      <span class="cap">Eau</span>
-      <div class="mval"><span id="waterVal">0</span><small>/ <span id="waterGoal">8</span> verres</small></div>
-      <div class="bar" aria-hidden="true"><i id="waterBar"></i></div>
-      <div class="wbtns">
-        <button type="button" class="sq2" id="waterMinus" aria-label="Retirer un verre">−</button>
-        <span class="mnote" id="waterL">0 L</span>
-        <button type="button" class="sq2" id="waterPlus" aria-label="Ajouter un verre">+</button>
-      </div>
-    </div>
-  </section>
+  <details class="chal">
+    <summary class="row"><span class="cap">Défis du jour ▾</span><span class="burn" id="burn">0 kcal dépensées</span></summary>
+    <ul class="cl" id="chalList"></ul>
+    <p class="mnote" id="chalNote">Coche chaque défi une fois terminé. Les calories sont des estimations.</p>
+  </details>
 
   <section class="sec" aria-label="Journal du jour">
     <h2 class="cap">Journal</h2>
@@ -824,7 +852,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       if (!raw) return;
       var v = JSON.parse(raw);
       if (v && v.days) state.days = v.days;
-      if (v && v.goal) state.goal = Number(v.goal) || state.goal;
+      if (v && v.goal) state.goal = Math.max(1200, Number(v.goal) || state.goal);
       if (v && Number(v.tdee) > 0) state.tdee = Number(v.tdee);
       if (v && v.profile && typeof v.profile === "object") state.profile = v.profile;
       if (v && v.skipped) state.skipped = true;
@@ -1165,7 +1193,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   el.goalForm.addEventListener("submit", function(e){
     e.preventDefault();
     var n = parseInt(String(el.goalInput.value).replace(/\s/g, ""), 10);
-    if (!(n >= 500 && n <= 8000)) { toast("Entre un objectif entre 500 et 8 000 kcal."); return; }
+    if (!(n >= 1200 && n <= 8000)) { toast("Entre un objectif entre 1 200 et 8 000 kcal."); return; }
     state.goal = n;
     el.goalForm.hidden = true;
     el.goalBtn.setAttribute("aria-expanded", "false");
@@ -2288,7 +2316,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     var tw = Number(o.targetWeight); if (tw >= 30 && tw <= 300) out.targetWeight = Math.round(tw * 10) / 10;
     var pg = Number(o.proteinGoal); if (pg >= 30 && pg <= 400) out.proteinGoal = pg;
     var wgl = Number(o.waterGoal); if (wgl >= 1 && wgl <= 30) out.waterGoal = wgl;
-    var g = Number(o.goal); if (g >= 500 && g <= 8000) out.goal = g;
+    var g = Number(o.goal); if (g >= 500 && g <= 8000) out.goal = Math.max(1200, g);
     var t = Number(o.tdee); if (t > 0) out.tdee = t;
     var p = o.profile;
     if (p && (p.sex === "h" || p.sex === "f") && Number(p.age) >= 18 && Number(p.height) > 0 && Number(p.weight) > 0) {
