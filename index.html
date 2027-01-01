@@ -377,7 +377,7 @@ details.more .items li{padding-left:0}
 :root{--bg:#000000}
 
 body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));background:#000;border-top:1px solid var(--line)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));background:#000;border-top:1px solid var(--line)}
 .tabs button{min-height:48px;border:0;border-radius:14px;background:none;color:var(--muted);font-weight:600}
 .tabs button[aria-pressed="true"]{background:var(--surface);color:var(--accent)}
 .toast,#toast{margin-bottom:68px}
@@ -478,6 +478,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   </section>
   <header class="top">
     <h1>Suivi calories</h1>
+    <button type="button" class="ghost" id="bkNag" hidden></button>
     <nav class="datenav" aria-label="Choisir le jour">
       <button type="button" class="sq" id="prev" aria-label="Jour précédent">‹</button>
       <div class="datebox">
@@ -605,6 +606,56 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   </section>
 
   
+  <p class="foot" id="footNote">Les calories des aliments sont des estimations.</p>
+</main>
+
+<div class="scan" id="scan" role="dialog" aria-modal="true" aria-label="Scanner un produit" hidden>
+  <div class="scanin">
+    <div class="scanhead">
+      <h2>Scanner un produit</h2>
+      <button type="button" class="sq" id="scanClose" aria-label="Fermer">×</button>
+    </div>
+    <div class="scanview" id="scanView">
+      <video id="scanVideo" playsinline muted autoplay></video>
+      <div class="reticle" aria-hidden="true"></div>
+      <button type="button" class="shutter" id="scanShot" aria-label="Prendre la photo" hidden></button>
+    </div>
+    <p class="note" id="scanStatus" role="status"></p>
+    <button type="button" class="linkbtn" id="scanRetry" hidden>Scanner à nouveau</button>
+    <form class="scanmanual" id="scanManual" autocomplete="off">
+      <input id="scanCode" type="text" inputmode="numeric" placeholder="ou tape le code (8 à 13 chiffres)" aria-label="Code-barres">
+      <button type="submit" class="ghost">Chercher</button>
+    </form>
+    <div class="scanres" id="scanRes" hidden>
+      <div>
+        <div class="pname" id="pName"></div>
+        <div class="cap" id="pBrand"></div>
+      </div>
+      <div class="nsrow" id="nsRow" role="img"></div>
+      <p class="verdict" id="pVerdict"></p>
+      <div class="tags" id="pTags"></div>
+      <p class="note" id="pNutri"></p>
+      <div class="addrow">
+        <div class="field"><label class="cap" for="pGrams" id="pGramsLabel">Quantité (g)</label><input id="pGrams" type="text" inputmode="decimal" placeholder="100"></div>
+        <div class="field"><label class="cap" for="pMeal">Repas</label>
+          <select id="pMeal">
+            <option value="petit-dej">Petit-déjeuner</option>
+            <option value="dejeuner">Déjeuner</option>
+            <option value="collation">Collation</option>
+            <option value="diner">Dîner</option>
+          </select>
+        </div>
+      </div>
+      <p class="hint" id="pCalc"></p>
+      <p class="msg" id="pMsg" role="alert"></p>
+      <button type="button" class="primary" id="pAdd">Ajouter au journal</button>
+      <button type="button" class="linkbtn" id="pAgain">Scanner un autre produit</button>
+      <p class="note">Les données viennent d'Open Food Facts, une base collaborative : elles peuvent être incomplètes ou fausses. Le Nutri-Score compare des produits du même type, ce n'est pas un avis médical.</p>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="more" hidden>
   <section class="sec" aria-label="Poids">
     <h2 class="cap">Poids</h2>
     <div class="wtop">
@@ -672,56 +723,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       <p class="note" id="dataMsg" role="status"></p>
     </details>
   </section>
-
-  <p class="foot" id="footNote">Les calories des aliments sont des estimations.</p>
 </main>
-
-<div class="scan" id="scan" role="dialog" aria-modal="true" aria-label="Scanner un produit" hidden>
-  <div class="scanin">
-    <div class="scanhead">
-      <h2>Scanner un produit</h2>
-      <button type="button" class="sq" id="scanClose" aria-label="Fermer">×</button>
-    </div>
-    <div class="scanview" id="scanView">
-      <video id="scanVideo" playsinline muted autoplay></video>
-      <div class="reticle" aria-hidden="true"></div>
-      <button type="button" class="shutter" id="scanShot" aria-label="Prendre la photo" hidden></button>
-    </div>
-    <p class="note" id="scanStatus" role="status"></p>
-    <button type="button" class="linkbtn" id="scanRetry" hidden>Scanner à nouveau</button>
-    <form class="scanmanual" id="scanManual" autocomplete="off">
-      <input id="scanCode" type="text" inputmode="numeric" placeholder="ou tape le code (8 à 13 chiffres)" aria-label="Code-barres">
-      <button type="submit" class="ghost">Chercher</button>
-    </form>
-    <div class="scanres" id="scanRes" hidden>
-      <div>
-        <div class="pname" id="pName"></div>
-        <div class="cap" id="pBrand"></div>
-      </div>
-      <div class="nsrow" id="nsRow" role="img"></div>
-      <p class="verdict" id="pVerdict"></p>
-      <div class="tags" id="pTags"></div>
-      <p class="note" id="pNutri"></p>
-      <div class="addrow">
-        <div class="field"><label class="cap" for="pGrams" id="pGramsLabel">Quantité (g)</label><input id="pGrams" type="text" inputmode="decimal" placeholder="100"></div>
-        <div class="field"><label class="cap" for="pMeal">Repas</label>
-          <select id="pMeal">
-            <option value="petit-dej">Petit-déjeuner</option>
-            <option value="dejeuner">Déjeuner</option>
-            <option value="collation">Collation</option>
-            <option value="diner">Dîner</option>
-          </select>
-        </div>
-      </div>
-      <p class="hint" id="pCalc"></p>
-      <p class="msg" id="pMsg" role="alert"></p>
-      <button type="button" class="primary" id="pAdd">Ajouter au journal</button>
-      <button type="button" class="linkbtn" id="pAgain">Scanner un autre produit</button>
-      <p class="note">Les données viennent d'Open Food Facts, une base collaborative : elles peuvent être incomplètes ou fausses. Le Nutri-Score compare des produits du même type, ce n'est pas un avis médical.</p>
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast" hidden role="status">
   <div><span id="toastMsg"></span><button type="button" id="toastAct" hidden></button></div>
 </div>
@@ -785,7 +787,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 
   /* ---------- Stockage ---------- */
   function saveLocal(){
-    try { localStorage.setItem(LS_KEY, JSON.stringify({days: state.days, goal: state.goal, tdee: state.tdee, profile: state.profile, skipped: state.skipped, weights: state.weights, foods: state.foods, meals: state.meals, water: state.water, done: state.done, targetWeight: state.targetWeight, proteinGoal: state.proteinGoal, waterGoal: state.waterGoal})); } catch (e) {}
+    try { localStorage.setItem(LS_KEY, JSON.stringify({days: state.days, goal: state.goal, tdee: state.tdee, profile: state.profile, skipped: state.skipped, weights: state.weights, foods: state.foods, meals: state.meals, water: state.water, done: state.done, targetWeight: state.targetWeight, proteinGoal: state.proteinGoal, waterGoal: state.waterGoal})); } catch (e) { window.storageFull(); }
   }
   function loadLocal(){
     try {
@@ -866,6 +868,8 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     clearTimeout(toastTimer);
     toastTimer = setTimeout(hideToast, 6000);
   }
+
+  window.storageFull = function(){ toast("Mémoire pleine : rien n'est enregistré. Copie tes données (onglet Suivi), puis supprime d'anciennes courses."); };
 
   /* ---------- Affichage ---------- */
   function node(tag, cls, text){
@@ -2278,13 +2282,14 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     }
     try {
       navigator.clipboard.writeText(txt).then(function(){
+        backedUp();
         $("dataMsg").textContent = "Copié. Colle-le dans une note pour le garder.";
       }, manual);
     } catch (e) { manual(); }
   });
   if (navigator.share) $("shareBtn").hidden = false;
   $("shareBtn").addEventListener("click", function(){
-    try { navigator.share({title: "Sauvegarde Suivi calories", text: snapshot()}).catch(function(){}); } catch (e) {}
+    try { navigator.share({title: "Sauvegarde Suivi calories", text: snapshot()}).then(backedUp).catch(function(){}); } catch (e) {}
   });
   $("restoreBtn").addEventListener("click", function(){
     var txt = $("restoreBox").value.trim();
@@ -2312,6 +2317,37 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     render();
   });
 
+  /* ---------- Changement de jour ---------- */
+  var lastToday = todayStr();
+  function newDay(){
+    var t = todayStr();
+    if (document.hidden || t === lastToday) return;
+    if (state.date === lastToday) state.date = t;
+    lastToday = t;
+    el.fMeal.value = defaultMeal();
+    render(); nag();
+  }
+  document.addEventListener("visibilitychange", newDay);
+  setInterval(newDay, 30000);
+
+  /* ---------- Rappel de sauvegarde ---------- */
+  var BK = "suivi-calories-backup";
+  function nag(){
+    var last = 0;
+    try { last = Number(localStorage.getItem(BK)) || 0; } catch (e) {}
+    var age = Date.now() - last;
+    $("bkNag").hidden = Object.keys(state.days).length < 7 || age < 30 * 864e5;
+    $("bkNag").textContent = (last ? "Dernière sauvegarde il y a " + Math.floor(age / 864e5) + " jours." : "Tes données ne sont pas sauvegardées.") + " Sauvegarder";
+  }
+  function backedUp(){ try { localStorage.setItem(BK, String(Date.now())); } catch (e) {} nag(); }
+  $("restoreBox").addEventListener("copy", backedUp);
+  $("bkNag").addEventListener("click", function(){
+    $("tMore").click();
+    var d = $("copyBtn").closest("details");
+    if (d) d.open = true;
+    $("copyBtn").scrollIntoView({block: "center"});
+  });
+
   /* ---------- Démarrage ---------- */
   render();
 
@@ -2322,6 +2358,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     prepSetup();
     fillTargets();
     render();
+    nag();
   }
 
   startLocal();
@@ -2352,13 +2389,13 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 </main>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<nav class="tabs"><button type="button" id="tFood" aria-pressed="true">Calories</button><button type="button" id="tRun" aria-pressed="false">Course à pied</button></nav>
+<nav class="tabs"><button type="button" id="tFood" aria-pressed="true">Calories</button><button type="button" id="tRun" aria-pressed="false">Course à pied</button><button type="button" id="tMore" aria-pressed="false">Suivi</button></nav>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, KEY="course.v1";
   var data={runs:[],live:null}, on=false, watch=null, last=null, tick=0, lock=null;
   try{data=JSON.parse(localStorage.getItem(KEY))||data}catch(e){}
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){$("rMsg").textContent="Impossible d’enregistrer sur ce téléphone."}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(data,function(k,v){return typeof v==="number"?Math.round(v*1e5)/1e5:v}))}catch(e){if(window.storageFull)window.storageFull();$("rMsg").textContent="Impossible d’enregistrer sur ce téléphone."}}
   function km(m){return (m/1000).toFixed(2).replace(".",",")}
   function time(t){t=Math.round(t);var h=Math.floor(t/3600),m=Math.floor(t/60)%60,x=("0"+t%60).slice(-2);return (h?h+":"+("0"+m).slice(-2):m)+":"+x}
   function pace(m,t){return m<50?"–":time(t/(m/1000))}
@@ -2506,8 +2543,8 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   $("rForm").onsubmit=function(e){e.preventDefault();var d=parseFloat($("rD").value.replace(",",".")),m=parseFloat($("rM").value.replace(",","."));
     if(!(d>0&&m>0)){$("rMsg").textContent="Indique une distance et une durée.";$("rMsg").scrollIntoView({block:"center"});return}
     data.runs.unshift({k:cal(d*1000),m:d*1000,t:m*60,d:Date.now()});save();list();this.reset()};
-  function tab(run){$("app").hidden=run;$("run").hidden=!run;$("tRun").setAttribute("aria-pressed",run);$("tFood").setAttribute("aria-pressed",!run);scrollTo(0,0);route()}
-  $("tFood").onclick=function(){tab(false)};$("tRun").onclick=function(){tab(true)};
+  function tab(id){[["app","tFood"],["run","tRun"],["more","tMore"]].forEach(function(t){$(t[0]).hidden=t[0]!==id;$(t[1]).setAttribute("aria-pressed",t[0]===id)});scrollTo(0,0);route()}
+  $("tFood").onclick=function(){tab("app")};$("tRun").onclick=function(){tab("run")};$("tMore").onclick=function(){tab("more")};
   document.addEventListener("visibilitychange",function(){if(!document.hidden)wake()});
   draw();list();
 })();
