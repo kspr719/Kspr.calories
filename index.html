@@ -521,31 +521,6 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   </section>
 
 
-  <section class="chal" aria-label="Défis du jour">
-    <div class="row"><span class="cap">Défis du jour</span><span class="burn" id="burn">0 kcal dépensées</span></div>
-    <ul class="cl" id="chalList"></ul>
-    <p class="mnote" id="chalNote">Coche chaque défi une fois terminé. Les calories sont des estimations.</p>
-  </section>
-
-  <section class="duo" aria-label="Protéines et eau">
-    <div class="mini">
-      <span class="cap">Protéines</span>
-      <div class="mval"><span id="protVal">0</span><small>/ <span id="protGoal">150</span> g</small></div>
-      <div class="bar" aria-hidden="true"><i id="protBar"></i></div>
-      <p class="mnote" id="protNote"></p>
-    </div>
-    <div class="mini">
-      <span class="cap">Eau</span>
-      <div class="mval"><span id="waterVal">0</span><small>/ <span id="waterGoal">8</span> verres</small></div>
-      <div class="bar" aria-hidden="true"><i id="waterBar"></i></div>
-      <div class="wbtns">
-        <button type="button" class="sq2" id="waterMinus" aria-label="Retirer un verre">−</button>
-        <span class="mnote" id="waterL">0 L</span>
-        <button type="button" class="sq2" id="waterPlus" aria-label="Ajouter un verre">+</button>
-      </div>
-    </div>
-  </section>
-
   <section class="sec" aria-label="Ajouter un aliment">
     <h2 class="cap">Ajouter un aliment</h2>
     <button type="button" class="scanbtn" id="scanOpen">
@@ -591,6 +566,31 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     <div class="recents" id="recentsBox" hidden>
       <span class="cap">Déjà mangés</span>
       <div class="chips" id="chips"></div>
+    </div>
+  </section>
+
+  <section class="chal" aria-label="Défis du jour">
+    <div class="row"><span class="cap">Défis du jour</span><span class="burn" id="burn">0 kcal dépensées</span></div>
+    <ul class="cl" id="chalList"></ul>
+    <p class="mnote" id="chalNote">Coche chaque défi une fois terminé. Les calories sont des estimations.</p>
+  </section>
+
+  <section class="duo" aria-label="Protéines et eau">
+    <div class="mini">
+      <span class="cap">Protéines</span>
+      <div class="mval"><span id="protVal">0</span><small>/ <span id="protGoal">150</span> g</small></div>
+      <div class="bar" aria-hidden="true"><i id="protBar"></i></div>
+      <p class="mnote" id="protNote"></p>
+    </div>
+    <div class="mini">
+      <span class="cap">Eau</span>
+      <div class="mval"><span id="waterVal">0</span><small>/ <span id="waterGoal">8</span> verres</small></div>
+      <div class="bar" aria-hidden="true"><i id="waterBar"></i></div>
+      <div class="wbtns">
+        <button type="button" class="sq2" id="waterMinus" aria-label="Retirer un verre">−</button>
+        <span class="mnote" id="waterL">0 L</span>
+        <button type="button" class="sq2" id="waterPlus" aria-label="Ajouter un verre">+</button>
+      </div>
     </div>
   </section>
 
@@ -722,6 +722,35 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       </div>
       <p class="note" id="dataMsg" role="status"></p>
     </details>
+  </section>
+  <section class="sec" aria-label="Jeûne intermittent">
+    <h2 class="cap">Jeûne intermittent (facultatif)</h2>
+    <div id="jWarn">
+      <p><strong>⚠️ Avertissement : on parle ici de jeûne et d'alimentation.</strong> Ce n'est pas pour tout le monde. Ne le fais pas si tu as moins de 18 ans, si tu es enceinte ou si tu allaites, si tu as ou as eu un trouble alimentaire, ou si ton poids est bas. En cas de diabète, de maladie ou de traitement, demande d'abord à un médecin.</p>
+      <label class="remember"><input type="checkbox" id="jOk"> J'ai lu, j'ai 18 ans ou plus et je ne suis dans aucun de ces cas</label>
+      <button type="button" class="primary" id="jGo">Afficher le jeûne</button>
+      <p class="mnote" id="jNo" role="alert"></p>
+    </div>
+    <div id="jBox" class="jst" hidden>
+      <label class="field"><span class="cap">Rythme</span><select id="jPlan"><option value="12">12 h de jeûne, 12 h pour manger</option><option value="14">14 h de jeûne, 10 h pour manger</option><option value="16">16 h de jeûne, 8 h pour manger</option></select></label>
+      <label class="field"><span class="cap">Premier repas à</span><input type="time" id="jStart" value="08:00"></label>
+      <p id="jState" aria-live="polite"></p>
+      <ul>
+        <li>Commence par 12 h. Rien ne t'oblige à aller plus loin.</li>
+        <li>Bois de l'eau pendant le jeûne.</li>
+        <li>Mange de vrais repas, avec des protéines et des légumes, sans te priver ensuite.</li>
+        <li>Vertiges, malaise, grosse fatigue ou idées fixes sur la nourriture : mange, arrête et parles-en à un médecin.</li>
+      </ul>
+      <button type="button" class="ghost" id="jStop">Arrêter le jeûne</button>
+    </div>
+  </section>
+  <section class="sec" aria-label="Rappels">
+    <h2 class="cap">Rappels</h2>
+    <div class="jst">
+      <label class="remember"><input type="checkbox" id="nOn"> Me rappeler mes repas, l'eau et mes heures de jeûne</label>
+      <button type="button" class="ghost" id="nIcs">Ajouter les rappels à mon agenda</button>
+      <p class="mnote" id="nMsg">Les notifications de l'appli ne marchent que lorsqu'elle est ouverte. Pour être prévenu quand elle est fermée, utilise l'agenda.</p>
+    </div>
   </section>
 </main>
 <div class="toast" id="toast" hidden role="status">
@@ -1754,9 +1783,10 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 
 
   /* ---------- Série de jours : la constellation ---------- */
+  function streakMin(){ return Math.min(1200, Math.round(state.goal * 0.8)); }
   function dayOk(d){
     var it = dayItems(d), t = sum(it);
-    return (it.length > 0 && t <= state.goal) || (state.done[d] || []).length >= 3;
+    return it.length > 0 && t >= streakMin() && t <= state.goal;
   }
   function streakRank(n){
     return n >= 30 ? "✦ Galaxie" : n >= 14 ? "✦ Constellation" : n >= 7 ? "✦ Étoile" : n >= 3 ? "✦ Éclat" : "";
@@ -1775,7 +1805,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     var todayOk = dayOk(today);
     $("stNote").textContent = todayOk
       ? "Aujourd'hui est validé. Record : " + best + (best > 1 ? " jours." : " jour.")
-      : "Valide ta journée : reste sous ton objectif de calories, ou fais les 3 défis. Record : " + best + (best > 1 ? " jours." : " jour.");
+      : "Valide ta journée : note au moins " + nf(streakMin()) + " kcal sans dépasser ton objectif. Record : " + best + (best > 1 ? " jours." : " jour.");
     var svg = $("constel"), ns = "http://www.w3.org/2000/svg", ys = [38, 24, 40, 22, 36, 26, 34], pts = [], i;
     svg.textContent = "";
     function mk(tag, attrs, txt){ var e = document.createElementNS(ns, tag); Object.keys(attrs).forEach(function(k){ e.setAttribute(k, attrs[k]); }); if (txt != null) e.textContent = txt; return e; }
@@ -2547,6 +2577,63 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   $("tFood").onclick=function(){tab("app")};$("tRun").onclick=function(){tab("run")};$("tMore").onclick=function(){tab("more")};
   document.addEventListener("visibilitychange",function(){if(!document.hidden)wake()});
   draw();list();
+})();
+</script>
+<style>.jst,#jWarn{display:flex;flex-direction:column;gap:12px}.jst ul{margin:0;padding-left:18px}</style>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},K="jeune.v1",d={on:false,h:12,start:"08:00",notif:false};
+  try{Object.assign(d,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+  function save(){try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}}
+  function blocked(){
+    var p={};try{p=(JSON.parse(localStorage.getItem("suivi-calories-v1"))||{}).profile||{}}catch(e){}
+    var a=+p.age,h=p.height/100,w=+p.weight;
+    return (a&&a<18)||(h&&w&&w/(h*h)<18.5);
+  }
+  function two(n){return ("0"+n).slice(-2)}
+  function add(t,h){var x=t.split(":");return two((+x[0]+h)%24)+":"+x[1]}
+  function fast(){return d.on&&!blocked()}
+  function list(){
+    var l=[["12:30","Pense à noter ton déjeuner"],["19:30","Pense à noter ton dîner"],["10:00","Un verre d'eau ?"],["16:00","Un verre d'eau ?"]];
+    if(fast()){var end=add(d.start,24-d.h);
+      l=l.filter(function(r){return r[1].indexOf("eau")>0||(end>d.start?r[0]>=d.start&&r[0]<end:r[0]>=d.start||r[0]<end)});
+      l.push([d.start,"Tu peux manger"],[end,"Début du jeûne"]);}
+    return l;
+  }
+  function draw(){
+    $("jWarn").hidden=fast();$("jBox").hidden=!fast();
+    $("jPlan").value=d.h;$("jStart").value=d.start;$("nOn").checked=d.notif;
+    var n=new Date(),now=n.getHours()*60+n.getMinutes(),x=d.start.split(":"),since=(now-(x[0]*60+ +x[1])+1440)%1440,open=(24-d.h)*60;
+    $("jState").textContent=since<open?"Tu peux manger jusqu'à "+add(d.start,24-d.h)+".":"Jeûne en cours jusqu'à "+d.start+".";
+  }
+  $("jGo").onclick=function(){
+    if(blocked()){$("jNo").textContent="D'après ton profil, le jeûne n'est pas conseillé pour toi.";return}
+    if(!$("jOk").checked){$("jNo").textContent="Coche la case pour continuer.";return}
+    d.on=true;save();draw();
+  };
+  $("jStop").onclick=function(){d.on=false;$("jOk").checked=false;$("jNo").textContent="";save();draw()};
+  $("jPlan").onchange=function(){d.h=+this.value;save();draw()};
+  $("jStart").onchange=function(){if(this.value){d.start=this.value;save();draw()}};
+  $("nOn").onchange=function(){
+    d.notif=this.checked;save();
+    if(d.notif&&window.Notification)Notification.requestPermission();
+  };
+  var last="";
+  setInterval(function(){
+    draw();if(!d.notif)return;
+    var n=new Date(),t=two(n.getHours())+":"+two(n.getMinutes());if(t===last)return;last=t;
+    list().forEach(function(r){if(r[0]!==t)return;
+      try{new Notification(r[1])}catch(e){$("nMsg").textContent=t+" : "+r[1];var m=$("toastMsg");if(m){m.textContent=r[1];m.parentElement.hidden=false}}});
+  },15000);
+  $("nIcs").onclick=function(){
+    var n=new Date(),day=""+n.getFullYear()+two(n.getMonth()+1)+two(n.getDate());
+    var out=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Suivi calories//FR"];
+    list().forEach(function(r,i){var at=day+"T"+r[0].replace(":","")+"00";
+      out.push("BEGIN:VEVENT","UID:suivi-"+i+"@local","DTSTAMP:"+day+"T000000Z","DTSTART:"+at,"DURATION:PT5M","RRULE:FREQ=DAILY;COUNT=30","SUMMARY:"+r[1],"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+r[1],"TRIGGER:PT0M","END:VALARM","END:VEVENT")});
+    out.push("END:VCALENDAR");
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out.join("\r\n")],{type:"text/calendar"}));a.download="rappels.ics";document.body.appendChild(a);a.click();a.remove();
+  };
+  draw();
 })();
 </script>
 </body>
