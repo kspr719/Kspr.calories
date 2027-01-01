@@ -448,6 +448,15 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .chal summary::-webkit-details-marker{display:none}
 .chal[open] .cl{margin-top:8px}
 </style>
+<style>
+.jtimer{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px;border-radius:24px;text-align:center;color:#1a1000;background:linear-gradient(160deg,#ffd23f,#ff8a1f);box-shadow:0 0 32px rgba(255,160,40,.45)}
+.jtimer.eat{color:#00200f;background:linear-gradient(160deg,#7dffb0,#17c964);box-shadow:0 0 32px rgba(40,220,120,.45)}
+.jtimer .jl{font-weight:700;font-size:16px}
+.jtimer strong{font:700 clamp(48px,16vw,72px)/1 var(--font-display);font-variant-numeric:tabular-nums}
+.jtimer .bar{width:100%;background:rgba(0,0,0,.18)}
+.jtimer .bar i{background:rgba(0,0,0,.65)}
+.jtimer .js{font-size:14px;font-weight:600}
+</style>
 </head>
 <body>
 <main class="wrap" id="app">
@@ -521,6 +530,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 
   <section class="chal" id="bilan" aria-live="polite" hidden></section>
 
+  <div class="jtimer" id="jTop" role="timer" hidden><span class="jl"></span><strong></strong><div class="bar" aria-hidden="true"><i></i></div><span class="js"></span></div>
   <section class="hero" aria-label="Bilan du jour">
     <div class="row"><span class="cap" id="restLabel">Reste aujourd'hui</span><span class="cap">kcal</span></div>
     <div class="big" id="rest" aria-live="polite">1 875</div>
@@ -762,7 +772,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     <div id="jBox" class="jst" hidden>
       <label class="field"><span class="cap">Rythme</span><select id="jPlan"><option value="12">12 h de jeûne, 12 h pour manger</option><option value="14">14 h de jeûne, 10 h pour manger</option><option value="16">16 h de jeûne, 8 h pour manger</option></select></label>
       <label class="field"><span class="cap">Premier repas à</span><input type="time" id="jStart" value="08:00"></label>
-      <p id="jState" aria-live="polite"></p>
+      <div class="jtimer" id="jIn" role="timer" hidden><span class="jl"></span><strong></strong><div class="bar" aria-hidden="true"><i></i></div><span class="js"></span></div>
       <ul>
         <li>Commence par 12 h. Rien ne t'oblige à aller plus loin.</li>
         <li>Bois de l'eau pendant le jeûne.</li>
@@ -2628,11 +2638,24 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       l.push([d.start,"Tu peux manger"],[end,"Début du jeûne"]);}
     return l;
   }
+  function timer(){
+    var n=new Date(),sec=n.getHours()*3600+n.getMinutes()*60+n.getSeconds(),x=d.start.split(":"),
+      since=(sec-(x[0]*3600+x[1]*60)+86400)%86400,open=(24-d.h)*3600,eat=since<open,
+      left=eat?open-since:86400-since,total=eat?open:d.h*3600;
+    ["jTop","jIn"].forEach(function(id){
+      var c=$(id);c.hidden=!fast();c.classList.toggle("eat",eat);
+      c.querySelector(".jl").textContent=eat?"Tu peux manger ! Le jeûne commence dans":"Tu pourras manger dans";
+      c.querySelector("strong").textContent=two(Math.floor(left/3600))+":"+two(Math.floor(left/60)%60)+":"+two(left%60);
+      c.querySelector("i").style.width=(100-left/total*100)+"%";
+      c.querySelector(".js").textContent=eat?"Fin des repas à "+add(d.start,24-d.h):"Premier repas à "+d.start;
+    });
+  }
+  setInterval(timer,1000);
   function draw(){
     $("jWarn").hidden=fast();$("jBox").hidden=!fast();
     $("jPlan").value=d.h;$("jStart").value=d.start;$("nOn").checked=d.notif;
     var n=new Date(),now=n.getHours()*60+n.getMinutes(),x=d.start.split(":"),since=(now-(x[0]*60+ +x[1])+1440)%1440,open=(24-d.h)*60;
-    $("jState").textContent=since<open?"Tu peux manger jusqu'à "+add(d.start,24-d.h)+".":"Jeûne en cours jusqu'à "+d.start+".";
+    timer();
   }
   $("jGo").onclick=function(){
     if(blocked()){$("jNo").textContent="D'après ton profil, le jeûne n'est pas conseillé pour toi.";return}
