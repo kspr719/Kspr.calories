@@ -384,8 +384,8 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 #rMap{height:300px;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--surface);position:relative;z-index:0}
 #rMap .leaflet-control-attribution{background:rgba(0,0,0,.7);color:var(--muted)}
 #rMap .leaflet-control-attribution a{color:var(--accent)}
-#run,.tabs #tRun[aria-pressed="true"]{--accent:#FC5200}
-#run .primary{background:#FC5200;box-shadow:none;border-radius:999px}
+#run,.tabs #tRun[aria-pressed="true"]{--accent:#8B5CF6}
+#run .primary{background:#8B5CF6;box-shadow:none;border-radius:999px}
 .rcard{display:flex;flex-direction:column;gap:12px}
 .rcard h2{margin:0;font:700 20px/1.2 var(--font-body)}
 .mapbox{position:relative;margin:0 -16px}
@@ -393,13 +393,13 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 #rLoc{position:absolute;right:10px;top:10px;z-index:2;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:#fff;color:#111;font-weight:700;box-shadow:0 2px 8px #0005}
 .layers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .layers button{min-height:40px;background:none;border:1px solid var(--line);border-radius:999px}
-.layers button[aria-pressed="true"]{border-color:#FC5200;color:#FC5200;font-weight:700}
+.layers button[aria-pressed="true"]{border-color:#8B5CF6;color:#8B5CF6;font-weight:700}
 .rstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0;text-align:center}
 .rstats .main{grid-column:1/-1}
 .rstats dt{color:var(--muted);font-size:12px}
 .rstats dd{margin:0;font:700 26px/1.2 var(--font-body);font-variant-numeric:tabular-nums}
 .rstats .main dd{font-size:72px}
-#rSum{border-left:4px solid #FC5200;padding:8px 14px;font-size:17px;font-weight:600}
+#rSum{border-left:4px solid #8B5CF6;padding:8px 14px;font-size:17px;font-weight:600}
 .feed{list-style:none;margin:0 -16px;padding:0;display:flex;flex-direction:column;gap:8px}
 .feed li{background:#121214;padding:16px;display:flex;flex-direction:column;gap:12px}
 .feed h3{margin:0;font:700 18px/1.3 var(--font-body)}
@@ -407,12 +407,13 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .feed .fh{display:flex;justify-content:space-between;gap:8px}
 .fs{display:flex;gap:24px;margin:0}.fs dt{color:var(--muted);font-size:12px}.fs dd{margin:0;font:700 18px var(--font-body)}
 .feed svg{width:100%;height:150px;background:#1c1c1f;border-radius:8px;cursor:pointer}
-.badge{color:#FC5200;font-weight:700;font-size:13px}
+.badge{color:#8B5CF6;font-weight:700;font-size:13px}
 .spl{display:grid;grid-template-columns:32px 1fr 48px;gap:8px;align-items:center;font-size:13px}
-.spl i{height:12px;background:#FC5200;display:block}
+.spl i{height:12px;background:#8B5CF6;display:block}
 #rBars{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;height:90px;align-items:end;text-align:center;font-size:10px;color:var(--muted)}
-#rBars i{display:block;background:#FC5200;border-radius:4px 4px 0 0;min-height:2px}
+#rBars i{display:block;background:#8B5CF6;border-radius:4px 4px 0 0;min-height:2px}
 #run #rGo{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:5;min-height:64px;font-size:19px;font-weight:800}
+#rGeo{position:absolute;left:10px;right:10px;bottom:24px;z-index:3;background:#000e;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px}
 </style>
 
 </head>
@@ -2301,7 +2302,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 <main class="wrap" id="run" hidden>
   <section class="rcard" aria-label="Course">
     <h2 id="rMapT">Ton trajet</h2>
-    <div class="mapbox"><div id="rMap"></div><button type="button" id="rLoc">Ma position</button></div>
+    <div class="mapbox"><div id="rMap"></div><button type="button" id="rLoc">Ma position</button><div id="rGeo" role="status" hidden></div></div>
     <div class="layers" role="group" aria-label="Type de carte"><button type="button" data-l="0" aria-pressed="true">Plan</button><button type="button" data-l="1" aria-pressed="false">Sentiers</button><button type="button" data-l="2" aria-pressed="false">Satellite</button></div>
     <dl class="rstats"><div class="main"><dt>Distance (km)</dt><dd id="rKm">0,00</dd></div><div><dt>Durée</dt><dd id="rTime">0:00</dd></div><div><dt>Allure /km</dt><dd id="rPace">–</dd></div><div><dt>Calories</dt><dd id="rCal">0</dd></div></dl>
     <button type="button" class="primary" id="rGo">Démarrer la course</button>
@@ -2334,7 +2335,19 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   var map=null,line=null,casing=null,dot=null,begin=null,me=null,layers=[],shown=null;
   function weight(){try{var s=JSON.parse(localStorage.getItem("suivi-calories-v1"))||{},w=s.weights||{},k=Object.keys(w).sort(),v=k.length?w[k[k.length-1]]:0;v=+((v&&(v.kg||v.w))||v)||+((s.profile||{}).weight);if(v>25&&v<300)return {kg:v,known:true}}catch(e){}return {kg:70,known:false}}
   function cal(m){return Math.round(weight().kg*m/1000)}
-  function locate(){if(!map||!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(function(p){var c=[p.coords.latitude,p.coords.longitude];if(me)me.remove();me=L.circleMarker(c,{radius:7,color:"#fff",weight:3,fillColor:"#2563EB",fillOpacity:1}).addTo(map);map.setView(c,16)},function(){$("rMsg").textContent="Position introuvable. Autorise la localisation."},{enableHighAccuracy:true,timeout:10000})}
+  function say(t){var n=$("rGeo");n.textContent=t;n.hidden=!t}
+  function locate(){
+    if(!navigator.geolocation){say("Ce navigateur ne donne pas la position.");return}
+    if(!window.isSecureContext){say("La position exige une adresse en https.");return}
+    say("Recherche de ta position…");
+    function ok(p){var c=[p.coords.latitude,p.coords.longitude];say("");if(!map){say("La carte n’a pas chargé. Vérifie ta connexion et rouvre l’app.");return}
+      if(me)me.remove();me=L.circleMarker(c,{radius:8,color:"#fff",weight:3,fillColor:"#2563EB",fillOpacity:1}).addTo(map);map.invalidateSize();map.setView(c,16)}
+    function ko(e){say(e.code===1?"Position refusée par l’iPhone (code 1). Vérifie Réglages → Confidentialité → Service de localisation → Sites Safari.":e.code===2?"Position indisponible (code 2). Va dehors et réessaie.":"La position met trop de temps (code 3). Réessaie dehors.")}
+    navigator.geolocation.getCurrentPosition(ok,function(e){
+      if(e.code===1){ko(e);return}
+      navigator.geolocation.getCurrentPosition(ok,ko,{enableHighAccuracy:false,timeout:20000,maximumAge:60000});
+    },{enableHighAccuracy:true,timeout:10000,maximumAge:5000});
+  }
   $("rLoc").onclick=locate;
   document.querySelectorAll(".layers button").forEach(function(b){b.onclick=function(){if(!map)return;layers.forEach(function(l){l.remove()});layers[+b.dataset.l].addTo(map);document.querySelectorAll(".layers button").forEach(function(x){x.setAttribute("aria-pressed",x===b)})}});
   function route(){
@@ -2348,8 +2361,8 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       layers=[ign("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2","png"),L.tileLayer("https://tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:19,maxNativeZoom:17,attribution:"© OpenStreetMap, OpenTopoMap (CC-BY-SA)"}),ign("ORTHOIMAGERY.ORTHOPHOTOS","jpeg")];
       layers[0].addTo(map);
       casing=L.polyline([],{color:"#fff",weight:9}).addTo(map);
-      line=L.polyline([],{color:"#FC5200",weight:5}).addTo(map);
-      dot=L.circleMarker([0,0],{radius:8,color:"#fff",weight:3,fillColor:"#FC5200",fillOpacity:1});
+      line=L.polyline([],{color:"#8B5CF6",weight:5}).addTo(map);
+      dot=L.circleMarker([0,0],{radius:8,color:"#fff",weight:3,fillColor:"#8B5CF6",fillOpacity:1});
       begin=L.circleMarker([0,0],{radius:7,color:"#fff",weight:3,fillColor:"#16A34A",fillOpacity:1});
       locate();
     }
@@ -2379,7 +2392,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     var NS="http://www.w3.org/2000/svg",svg=document.createElementNS(NS,"svg");
     svg.setAttribute("viewBox",[-m,-m,w+2*m,h+2*m].join(" "));svg.setAttribute("aria-label","Voir le trajet sur la carte");
     p.forEach(function(seg){var l=document.createElementNS(NS,"polyline");l.setAttribute("points",seg.map(function(q){return (q[1]*k-x0)+","+(-q[0]-y0)}).join(" "));
-      [["fill","none"],["stroke","#FC5200"],["stroke-width","4"],["vector-effect","non-scaling-stroke"],["stroke-linejoin","round"]].forEach(function(a){l.setAttribute(a[0],a[1])});svg.appendChild(l)});
+      [["fill","none"],["stroke","#8B5CF6"],["stroke-width","4"],["vector-effect","non-scaling-stroke"],["stroke-linejoin","round"]].forEach(function(a){l.setAttribute(a[0],a[1])});svg.appendChild(l)});
     return svg;
   }
   function list(){
