@@ -489,6 +489,8 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     <button type="button" class="linkbtn" id="todayBtn" hidden>Revenir à aujourd'hui</button>
   </header>
 
+  <section class="chal" id="bilan" aria-live="polite" hidden></section>
+
   <section class="streak" aria-label="Série de jours">
     <div class="sl">
       <strong id="stNum">0</strong>
@@ -512,6 +514,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       <input id="goalInput" type="text" inputmode="numeric" autocomplete="off">
       <button type="submit" class="primary">Enregistrer</button>
     </form>
+    <p class="hint" id="runLine" hidden></p>
     <p class="note" id="tdeeNote" hidden></p>
     <button type="button" class="linkbtn" id="editProfile">Calculer mon objectif</button>
   </section>
@@ -1649,7 +1652,30 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     return w ? Math.round(1.6 * w / 5) * 5 : 120;
   }
   function litres(n){ return String(Math.round(n * 25) / 100).replace(".", ",") + " L"; }
+  var MOTS=["Chaque journée notée compte. Bravo d’avoir pris ce temps pour toi.","Tu avances à ton rythme, et c’est le bon.","Une journée imparfaite n’efface pas tes efforts.","La régularité vaut mieux que la perfection.","Sois fier de ce que tu as fait aujourd’hui.","Ton corps te porte : prends-en soin.","Un petit pas aujourd’hui, c’est déjà un pas.","Repose-toi bien, demain est une nouvelle journée.","Tu construis de bonnes habitudes, une à une.","Écoute ta faim et ta fatigue, elles comptent aussi."];
+  function runKcal(d){return (window.runsBackup?window.runsBackup.get():[]).reduce(function(a,r){return a+(fmt(new Date(r.d))===d?(r.k||0):0)},0)}
+  function renderBilan(){
+    var box=$("bilan"),d=state.date,items=dayItems(d);
+    box.hidden=!items.some(function(i){return i.meal==="diner"});
+    if(box.hidden)return;
+    var eaten=sum(items),water=state.water[d]||0,goal=state.waterGoal||8,done=state.done[d]||[];
+    var chal=dayChallenges(d).reduce(function(a,c){return a+(done.indexOf(c[0])>=0?chalKcal(c):0)},0),run=runKcal(d);
+    var tr=trendPerDay(),w;
+    if(tr==null)w="Poids : il faut des pesées sur au moins une semaine pour voir la tendance.";
+    else if(tr*7<-1)w="Poids : la baisse est rapide (plus de 1 kg par semaine). Mange à ta faim et parles-en à un médecin.";
+    else if(tr<-0.005)w="Poids : ça descend, environ "+fk(-tr*7)+" kg par semaine.";
+    else w="Poids : pas encore de baisse sur la courbe. Le poids varie, regarde sur plusieurs semaines.";
+    var food="Mangé : "+nf(eaten)+" kcal, objectif "+nf(state.goal)+" kcal."+(eaten<1200?" C’est peu : si tu as encore faim ou si tu as oublié de noter, complète.":eaten>state.goal?" Un peu au-dessus, ça arrive.":" Dans ton objectif.");
+    box.textContent="";
+    box.appendChild(node("span","cap",d===todayStr()?"Ton bilan du soir":"Bilan de la journée"));
+    [food,"Eau : "+water+" verres sur "+goal+(water>=goal?", c’est réussi.":", encore "+(goal-water)+" à boire si tu as soif."),
+     "Brûlé en activité : "+nf(chal+run)+" kcal (course "+nf(run)+", défis "+nf(chal)+").",w].forEach(function(t){box.appendChild(node("p","note",t))});
+    box.appendChild(node("p","hint",MOTS[Math.round(parseDate(d).getTime()/864e5)%MOTS.length]));
+  }
+  window.bilanRefresh=function(){renderDaily()};
   function renderDaily(){
+    renderBilan();
+    var rk=runKcal(state.date);$("runLine").hidden=!rk;$("runLine").textContent="Course : "+nf(rk)+" kcal brûlées ce jour.";
     var items = dayItems(state.date);
     var tot = 0, miss = 0;
     items.forEach(function(it){
@@ -2171,7 +2197,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   /* ---------- Sauvegarde ---------- */
   function snapshot(){
     return JSON.stringify({
-      app: "suivi-calories", v: 7, runs: window.runsBackup ? window.runsBackup.get() : [], saved: new Date().toISOString(),
+      app: "suivi-calories", v: 7, runs: window.runsBackup ? window.runsBackup.get() : [], runGoal: window.runsBackup ? window.runsBackup.goal() : 0, saved: new Date().toISOString(),
       days: state.days, goal: state.goal, tdee: state.tdee, profile: state.profile,
       skipped: state.skipped, weights: state.weights, foods: state.foods,
       meals: state.meals, water: state.water, done: state.done, targetWeight: state.targetWeight, proteinGoal: state.proteinGoal, waterGoal: state.waterGoal
@@ -2266,14 +2292,14 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       var o = null;
       try { o = sanitize(JSON.parse(txt)); } catch (e) { o = null; }
       if (!o) { $("dataMsg").textContent = "Ce texte n'est pas une sauvegarde valide. Colle le texte copié avec « Copier mes données »."; return; }
-      var raw = JSON.parse(txt); o.runs = Array.isArray(raw.runs) ? raw.runs : null;
+      var raw = JSON.parse(txt); o.runs = Array.isArray(raw.runs) ? raw.runs : null; o.runGoal = Number(raw.runGoal) || 0;
       restoreReady = o;
       $("restoreBtn").textContent = "Confirmer le remplacement";
       $("dataMsg").textContent = "Sauvegarde reconnue : " + Object.keys(o.days).length + " jour(s) de repas et " + Object.keys(o.weights).length + " pesée(s)" + (o.runs ? ", " + o.runs.length + " course(s)" : "") + ". Appuie sur « Confirmer » pour remplacer tes données actuelles.";
       return;
     }
     var r = restoreReady;
-    if (r.runs && window.runsBackup) window.runsBackup.set(r.runs);
+    if (r.runs && window.runsBackup) window.runsBackup.set(r.runs, r.runGoal);
     state.days = r.days; state.weights = r.weights; state.foods = r.foods;
     state.goal = r.goal; state.tdee = r.tdee; state.profile = r.profile; state.skipped = r.skipped;
     state.meals = r.meals; state.water = r.water; state.done = r.done || {}; state.targetWeight = r.targetWeight || null; state.proteinGoal = r.proteinGoal; state.waterGoal = r.waterGoal;
@@ -2313,7 +2339,8 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     <div id="rSum" role="status" hidden></div>
     <p class="note" id="rMsg" role="status">Garde l’écran allumé : le GPS s’arrête si le téléphone se verrouille.</p>
   </section>
-  <section class="sec"><h2 class="cap">Cette semaine</h2><p id="rWeek"></p><div id="rBars" aria-label="Kilomètres des 8 dernières semaines"></div></section>
+  <section class="sec"><h2 class="cap">Cette semaine</h2><p id="rWeek"></p><div class="bar"><i id="gBar"></i></div><p class="note" id="gTxt"></p><label class="field"><span class="cap">Objectif par semaine (km)</span><input id="gKm" inputmode="decimal" placeholder="ex. 10"></label><div id="rBars" aria-label="Kilomètres des 8 dernières semaines"></div></section>
+  <section class="sec"><h2 class="cap">Parcours favoris</h2><ul class="feed" id="rFav"></ul></section>
   <section class="sec"><h2 class="cap">Mes records</h2><dl class="fs" id="rBest"></dl></section>
   <form class="sec addform" id="rForm" novalidate>
     <h2 class="cap field full">Ajouter une course à la main</h2>
@@ -2420,8 +2447,10 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       if(svg){svg.onclick=function(){shown=r;route();$("rMapT").scrollIntoView()};li.appendChild(svg)}
       if(r.s&&r.s.length){var det=el("details"),min=Math.min.apply(null,r.s);det.appendChild(el("summary",null,"Temps par kilomètre"));
         r.s.forEach(function(t,j){var row=el("div","spl"),bar=el("i");bar.style.width=(min/t*100)+"%";row.append(el("span",null,j+1),bar,el("span",null,time(t)));det.appendChild(row)});li.appendChild(det)}
+      if(r.p&&r.p.length){var f=el("button","ghost",r.fav?"★ Retirer des favoris":"☆ Ajouter aux parcours favoris");f.type="button";f.onclick=function(){r.fav=!r.fav;save();list()};li.appendChild(f)}
       ul.appendChild(li);
     });
+    favs();goalBar(m);if(window.bilanRefresh)window.bilanRefresh();
     if(!data.runs.length)ul.appendChild(el("li",null,"Démarre ta première course : elle s’affichera ici avec son tracé."));
     $("rWeek").textContent=km(m)+" km en "+n+" course"+(n>1?"s":"")+" (7 derniers jours)";
     var bars=$("rBars"),top=Math.max.apply(null,weeks)||1;bars.textContent="";
@@ -2429,10 +2458,26 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     var bx=$("rBest");bx.textContent="";
     stats(bx,[["Plus longue",long?km(long.m)+" km":"–"],["Meilleure allure",fast?pace(fast.m,fast.t)+" /km":"–"],["Meilleur km",split?time(split):"–"]]);
   }
-  window.runsBackup={get:function(){return data.runs},set:function(a){
+  function ends(r){var a=r.p[0][0],g=r.p[r.p.length-1];return [a,g[g.length-1]]}
+  function near(a,b){return dist({latitude:a[0],longitude:a[1]},{latitude:b[0],longitude:b[1]})<150}
+  function favs(){
+    var ul=$("rFav");ul.textContent="";
+    data.runs.filter(function(r){return r.fav&&r.p&&r.p.length}).forEach(function(r){
+      var e=ends(r),same=data.runs.filter(function(x){if(!x.p||!x.p.length)return false;var q=ends(x);return near(e[0],q[0])&&near(e[1],q[1])&&Math.abs(x.m-r.m)<r.m*.1});
+      var best=Math.min.apply(null,same.map(function(x){return x.t})),li=el("li"),b=el("button","ghost","Voir sur la carte");b.type="button";
+      b.onclick=function(){shown=r;route();$("rMapT").scrollIntoView()};
+      li.append(el("h3",null,title(r.d)+", "+km(r.m)+" km"),el("span","when",same.length+" passage"+(same.length>1?"s":"")+". Meilleur temps : "+time(best)+". Dernier : "+time(same[0].t)),b);ul.appendChild(li)});
+    if(!ul.children.length)ul.appendChild(el("li",null,"Ajoute un trajet aux favoris depuis « Mes activités »."));
+  }
+  function goalBar(m){var g=data.goal||0;$("gBar").style.width=(g?Math.min(100,m/10/g):0)+"%";
+    $("gTxt").textContent=!g?"Choisis ton objectif de kilomètres.":m>=g*1000?"Objectif atteint, bravo !":km(m)+" km sur "+String(g).replace(".",",")+" km.";
+    $("gKm").value=g?String(g).replace(".",","):""}
+  $("gKm").onchange=function(){var v=parseFloat(this.value.replace(",","."));data.goal=v>0&&v<=300?v:0;save();list()};
+  window.runsBackup={get:function(){return data.runs},goal:function(){return data.goal||0},set:function(a,g){
     if(!Array.isArray(a))return;
+    data.goal=g>0&&g<=300?g:0;
     function ok(q){return Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])&&q[0]!==null&&q[1]!==null}
-    data.runs=a.filter(function(r){return r&&r.m>0&&r.t>0&&r.d>0}).map(function(r){var o={m:+r.m,t:+r.t,d:+r.d,k:+r.k||0};
+    data.runs=a.filter(function(r){return r&&r.m>0&&r.t>0&&r.d>0}).map(function(r){var o={m:+r.m,t:+r.t,d:+r.d,k:+r.k||0,fav:!!r.fav};
       if(Array.isArray(r.p))o.p=r.p.filter(Array.isArray).map(function(g){return g.filter(ok).map(function(q){return [+q[0],+q[1]]})}).filter(function(g){return g.length});
       if(Array.isArray(r.s))o.s=r.s.map(Number).filter(function(x){return x>0});return o});
     shown=null;save();list();route()}};
