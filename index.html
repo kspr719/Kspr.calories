@@ -713,9 +713,6 @@ body{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 .gymsetform .ghost{min-height:50px}
 #gym .primary{width:100%}
 #gym .btnrow .primary{flex:1;width:auto}
-#gymTimer{background:linear-gradient(160deg,#B79CFF,#6D28D9);color:#fff;box-shadow:0 24px 50px -20px rgba(109,40,217,.8),inset 0 1px 0 rgba(255,255,255,.4)}
-#gymTimer .bar{background:rgba(0,0,0,.25)}
-#gymTimer .bar i{background:#fff}
 </style>
 <style>#accountBox .btnrow{gap:16px;margin-top:16px}#accountBox .btnrow button{flex:1;padding:16px 12px;min-height:56px;border-radius:16px;font-size:16px}#accountBox .linkbtn{margin-top:14px;padding:10px}</style><style>
 body.gate-locked{overflow:hidden}
@@ -3122,8 +3119,6 @@ create policy "own data" on public.user_data
 #gym .coachhero .stats{color:var(--muted)}
 #gym .coachhero details summary{cursor:pointer;color:#C4B5FD;font-weight:700;padding:8px 0}
 #gym .coachhero ol{margin:6px 0;padding-left:22px;color:var(--muted);display:flex;flex-direction:column;gap:9px}
-#gymTimer{border-radius:24px;text-align:center;padding:22px}
-#gymTimer strong{font-size:3rem}
 /* Venom Fit muscu épuré : l'essentiel d'abord, le reste dans « Plus » */
 #gym{gap:14px}
 #gym .sec,#gym .rcard{padding:20px}
@@ -3136,7 +3131,6 @@ create policy "own data" on public.user_data
 #gym.in-session section[aria-label="Coach privé"],
 #gym.in-session section[aria-label="Séances types"],
 #gym.in-session #gymPlusWrap,
-#gym.in-session #gymPersonalize,
 #gym.in-session #gymEmpty{display:none}
 #gym:not(.in-session) #gymFinishRow{display:none}
 #gym .grest{display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 0 2px;text-align:center}
@@ -3196,6 +3190,7 @@ create policy "own data" on public.user_data
       <button type="button" class="ghost" data-coach-opt="goal">Changer d'objectif et mes zones</button>
       <button type="button" class="ghost" data-coach-opt="capacity">Refaire le test de capacité et mon matériel</button>
       <button type="button" class="ghost" data-coach-opt="memory">Ce que le coach retient de moi</button>
+      <button type="button" class="ghost" data-coach-opt="sound" id="coachSoundOpt">Son en fin de repos : non</button>
     </div>
     <div class="coachpanel" id="coachChatPanel" hidden>
       <div class="coachlog" id="coachChatLog" aria-live="polite"></div>
@@ -3203,7 +3198,6 @@ create policy "own data" on public.user_data
         <input id="coachChatInput" placeholder="Écris à ton coach…" autocomplete="off" maxlength="300" aria-label="Message au coach">
         <button type="submit" class="primary" id="coachChatSend">Envoyer</button>
       </form>
-      <div id="coachMemoryWrap" hidden><h3>Ce que le coach retient de toi</h3><div id="coachMemory"></div></div>
     </div>
     <div id="coachBody">
       <form class="coachform" id="coachCapacityForm" hidden>
@@ -3242,17 +3236,9 @@ create policy "own data" on public.user_data
         <button type="submit" class="primary" id="coachGenerate">Créer mon programme</button>
       </form>
       <div id="coachPlan" hidden>
-        <div class="coachmsg" id="coachMessage"></div>
-        <p class="note" id="coachWeek"></p>
-        <div class="coachzones" id="coachZonesSummary"></div>
         <h3 id="coachTodayTitle">Séance du jour</h3>
         <div id="coachToday"></div>
         <button type="button" class="primary" id="coachStart">▶ Démarrer la séance</button>
-        <button type="button" class="ghost" id="coachEdit">Modifier mes réponses</button>
-        <details class="coachweek"><summary>Ton programme de la semaine</summary><div id="coachProgram"></div></details>
-        <details class="gymfold"><summary>Conseils de ton coach</summary>
-        <div id="coachAdvice"></div></details>
-        <p class="note">Le Coach privé donne des conseils généraux d'entraînement, ce n'est pas un avis médical. En cas de douleur, arrête l'exercice et demande conseil à un professionnel de santé.</p>
       </div>
     </div>
   </section>
@@ -3266,19 +3252,6 @@ create policy "own data" on public.user_data
   <section class="sec" id="gymSessionSec" aria-label="Séance en cours">
     <h2 class="cap">Ma séance</h2>
     <p id="gymLive" hidden><b id="gymLiveTime">0:00</b> · <b id="gymLiveSets">0/0</b> séries · <b><span id="gymLiveVol">0</span> kg</b></p>
-    <details class="gymfold" id="gymPersonalize"><summary>Personnaliser la séance</summary>
-    <div class="addform">
-      <div class="field full"><label class="cap" for="gymName">Type de séance</label>
-        <select id="gymName">
-          <option>Push</option><option>Pull</option><option>Legs</option>
-          <option>Pecs, épaules et triceps</option><option>Dos et biceps</option><option>Jambes</option>
-          <option>Bras et épaules</option><option>Full body</option><option>Haut du corps</option>
-          <option>Bas du corps</option><option>Abdos express</option><option>Autre séance</option>
-        </select>
-      </div>
-      <div class="field full"><label class="cap" for="gymEx">Exercice personnalisé</label><input id="gymEx" placeholder="ex. Développé couché" autocomplete="off"></div>
-      <button type="button" class="primary" id="gymAddEx">Ajouter l'exercice</button>
-    </div></details>
     <p class="msg" id="gymMsg" role="alert"></p>
     <div id="gymSummary" hidden></div>
     <div id="gymDraft"></div>
@@ -3290,55 +3263,39 @@ create policy "own data" on public.user_data
   </section>
 
   <details id="gymPlusWrap"><summary>Plus</summary><div id="gymPlusBody">
-  <section class="sec" aria-label="Réglages muscu">
-    <label class="field"><span class="cap">Objectif de séances par semaine</span><input id="gymGoal" inputmode="numeric" placeholder="ex. 4"></label>
-  </section>
-  <section class="sec" aria-label="Temps de repos">
-    <details class="gymfold" id="gymRestFold"><summary>Temps de repos</summary>
-    <p class="note">Le repos démarre tout seul quand tu valides une série, avec le temps réglé pour l'exercice.</p>
-    <div class="jtimer" id="gymTimer" hidden><span class="jl" id="gymTimerLabel">Repos</span><strong id="gymTimerVal">1:30</strong><div class="bar" aria-hidden="true"><i id="gymTimerBar"></i></div><span class="js">Respire, secoue les bras, prépare ta prochaine série.</span></div>
-    <div class="btnrow">
-      <button type="button" class="ghost" data-rest="60">1 min</button>
-      <button type="button" class="ghost" data-rest="90">1 min 30</button>
-      <button type="button" class="ghost" data-rest="120">2 min</button>
-      <button type="button" class="ghost" data-rest="180">3 min</button>
-      <button type="button" class="ghost" id="gymTimerMinus" hidden>−15 s</button>
-      <button type="button" class="ghost" id="gymTimerPlus" hidden>+15 s</button>
-      <button type="button" class="ghost" id="gymTimerStop" hidden>Arrêter</button>
-    </div>
-    <label class="remember"><input type="checkbox" id="gymSound"> Petit son en fin de repos (en plus de la vibration)</label>
-    </details>
-  </section>
-
   <section class="sec" aria-label="Bibliothèque d'exercices">
     <details class="gymfold" id="gymLibFold"><summary>Ajouter un exercice</summary>
-    <p class="note">Séries, répétitions et repos déjà réglés.</p>
     <label class="field"><span class="cap">Rechercher</span><input id="gymSearch" placeholder="ex. squat, curl, tractions…" autocomplete="off"></label>
     <div class="chips" id="gymGroups" role="group" aria-label="Filtrer par groupe musculaire"></div>
     <p class="note" id="gymLibCount"></p>
     <div class="liblist" id="gymLibrary"></div>
+    <div class="addform">
+      <div class="field full"><label class="cap" for="gymEx">Ou un exercice personnalisé</label><input id="gymEx" placeholder="ex. Développé couché" autocomplete="off"></div>
+      <button type="button" class="ghost" id="gymAddEx">Ajouter</button>
+    </div>
     </details>
   </section>
 
-  <section class="sec" aria-label="Progression musculation">
-    <details class="gymfold"><summary>Ma progression</summary>
-    <label class="field"><span class="cap">Exercice</span><select id="gymChartEx"></select></label>
+  <section class="sec" aria-label="Records et progression">
+    <details class="gymfold" id="gymRecordsFold"><summary>Mes records et progression</summary>
+    <ul class="items" id="gymRecords"></ul>
+    <p class="empty" id="gymRecordsEmpty">Tes records apparaîtront ici après ta première séance enregistrée.</p>
+    <label class="field"><span class="cap">Progression par exercice</span><select id="gymChartEx"></select></label>
     <div id="gymChart"></div>
     <p class="empty" id="gymChartEmpty">Enregistre au moins deux séances avec le même exercice pour voir ta charge monter ici.</p>
     </details>
   </section>
 
-  <section class="sec" aria-label="Records">
-    <details class="gymfold"><summary>Mes records</summary>
-    <ul class="items" id="gymRecords"></ul>
-    <p class="empty" id="gymRecordsEmpty">Tes records apparaîtront ici après ta première séance enregistrée.</p>
+  <section class="sec" aria-label="Historique des séances">
+    <details class="gymfold" id="gymHistoryFold"><summary>Mes séances</summary>
+    <ul class="feed" id="gymList"></ul>
+    <p class="empty" id="gymListEmpty">Aucune séance enregistrée pour l'instant.</p>
     </details>
   </section>
 
-  <section class="sec" aria-label="Historique des séances">
-    <details class="gymfold"><summary>Mes séances</summary>
-    <ul class="feed" id="gymList"></ul>
-    <p class="empty" id="gymListEmpty">Aucune séance enregistrée pour l'instant.</p>
+  <section class="sec" aria-label="Mémoire du coach">
+    <details class="gymfold" id="gymMemoryFold"><summary>Ce que le coach retient de moi</summary>
+    <div id="coachMemory"></div>
     </details>
   </section>
   </div></details>
@@ -3780,7 +3737,7 @@ create policy "own data" on public.user_data
   }
   function drawStats(){
     var m=monday(),week=data.sessions.filter(function(s){return s.d>=m});
-    $("gymCount").textContent=week.length;$("gymGoalOut").textContent=data.goal;$("gymGoal").value=data.goal;
+    $("gymCount").textContent=week.length;$("gymGoalOut").textContent=data.goal;
     $("gymBar").style.width=Math.min(100,week.length/data.goal*100)+"%";
     $("gymBar").classList.toggle("done",week.length>=data.goal);
     $("gymVol").textContent=nf(week.reduce(function(a,s){return a+vol(s.ex)},0));
@@ -3813,8 +3770,6 @@ create policy "own data" on public.user_data
     $("gym").classList.toggle("in-session",data.draft.ex.length>0);
     $("gymSessionSec").hidden=!data.draft.ex.length&&$("gymSummary").hidden;
     $("gymEmpty").hidden=data.draft.ex.length>0;
-    var sel=$("gymName");
-    if([].some.call(sel.options,function(o){return o.value===data.draft.name}))sel.value=data.draft.name;else sel.value="Autre séance";
     data.draft.ex.forEach(function(e){if(!e.plan)e.plan=planFor(e.n).plan});
     if(!data.draft.ex.length){guidedIndex=null;drawLive();return}
     if(guidedIndex===null||guidedIndex>=data.draft.ex.length){
@@ -4038,11 +3993,7 @@ create policy "own data" on public.user_data
     });
   }
   function drawAll(){drawStats();drawDraft();drawRecords();drawList();drawLibrary();if(window.weekRefresh)window.weekRefresh();if(window.gymChartRefresh)window.gymChartRefresh()}
-  $("gymName").onchange=function(){data.draft.name=this.value;save()};
-  $("gymGoal").onchange=function(){var g=parseInt(this.value,10);if(g>=1&&g<=14){data.goal=g;save();drawStats()}else this.value=data.goal};
   $("gymSearch").addEventListener("input",drawLibrary);
-  $("gymSound").checked=data.sound;
-  $("gymSound").onchange=function(){data.sound=this.checked;save()};
   $("gymAddEx").onclick=function(){
     var name=$("gymEx").value.trim().slice(0,50);
     if(!name){$("gymMsg").textContent="Écris le nom de l'exercice, par exemple Développé couché.";$("gymEx").focus();return}
@@ -4126,38 +4077,7 @@ create policy "own data" on public.user_data
       o.start();o.stop(ctx.currentTime+.5);
     }catch(e){}
   }
-  function drawTimer(){
-    $("gymTimerVal").textContent=fmtDur(left);
-    $("gymTimerBar").style.width=(total?100-left/total*100:100)+"%";
-  }
-  function stopTimer(){clearInterval(timer);timer=null;$("gymTimer").hidden=true;$("gymTimerStop").hidden=true;$("gymTimerMinus").hidden=true;$("gymTimerPlus").hidden=true}
-  function startRest(seconds,label){
-    seconds=Math.round(+seconds)||0;
-    if(seconds<=0)return;
-    total=left=seconds;
-    $("gymTimerLabel").textContent="Repos"+(label?" · "+label:"");
-    $("gymTimer").hidden=false;$("gymTimerStop").hidden=false;$("gymTimerMinus").hidden=false;$("gymTimerPlus").hidden=false;
-    drawTimer();clearInterval(timer);
-    timer=setInterval(function(){
-      left--;
-      if(left<=0){
-        stopTimer();
-        if(navigator.vibrate)navigator.vibrate([200,100,200]);
-        beep();
-        var m=document.querySelector("#toastMsg");
-        if(m){m.textContent="Repos terminé, à toi la prochaine série !";m.parentElement.hidden=false;
-          setTimeout(function(){m.parentElement.hidden=true},5000)}
-        return;
-      }
-      drawTimer();
-    },1000);
-  }
-  document.querySelectorAll("[data-rest]").forEach(function(b){
-    b.onclick=function(){startRest(+b.getAttribute("data-rest"),"")};
-  });
-  $("gymTimerStop").onclick=stopTimer;
-  $("gymTimerPlus").onclick=function(){left+=15;total+=15;drawTimer()};
-  $("gymTimerMinus").onclick=function(){left=Math.max(1,left-15);drawTimer()};
+  function stopTimer(){clearInterval(timer);timer=null}
   window.gymBackup={
     get:function(){return data.sessions},
     draft:function(){return data.draft},
@@ -4523,12 +4443,6 @@ create policy "own data" on public.user_data
       if(b.dataset.value&&b.getAttribute("aria-pressed")==="true")out.push(b.dataset.value)});
     return out;
   }
-  function coachZonesSummaryText(a){
-    return "Tes zones privilégiées : "+(a.focusGroups.length?a.focusGroups.map(coachZoneLabel).join(", "):"aucune en particulier")
-      +" · Zones à éviter : "+(a.avoidGroups.length?a.avoidGroups.map(coachZoneLabel).join(", "):"aucune")
-      +" · Zones sensibles : "+(a.sensitiveZones.length?a.sensitiveZones.join(", "):"aucune")
-      +(a.sensitiveNote?" · Précision : « "+a.sensitiveNote+" »":"");
-  }
   function coachBuildSingle(id,values,labels){
     var box=$(id);if(!box||box.children.length)return;
     values.forEach(function(v,i){
@@ -4568,11 +4482,10 @@ create policy "own data" on public.user_data
     var c=data.coach;c.enabled=true;
     $("coachBody").hidden=false;
     $("coachState").textContent="Ton coach est là, toujours.";
-    var extras=$("coachPlusExtras");if(extras)extras.hidden=false;
-    coachBuildCapacity();
+    coachBuildCapacity();coachDrawMemory();
     var showCapacity=!c.capacity||drawCoach.capacity;
     $("coachCapacityForm").hidden=!showCapacity;
-    if(showCapacity){$("coachForm").hidden=true;$("coachPlan").hidden=true;if(extras)extras.hidden=true;
+    if(showCapacity){$("coachForm").hidden=true;$("coachPlan").hidden=true;
       $("coachState").textContent="D'abord, ton test de capacité.";return;}
     var pr=coachProfile(),a=c.answers;
     var bits=[];
@@ -4591,7 +4504,6 @@ create policy "own data" on public.user_data
         ["haltere1","halteres2","sac","poids"].some(function(x){return c.capacity.equipment.indexOf(x)>=0})?"halteres":"corps";}
     $("coachForm").hidden=!editing;
     $("coachPlan").hidden=editing;
-    if(extras)extras.hidden=editing;
     if(editing){
       if(!a){coachSetChips("coachFocusChips",[]);coachSetChips("coachAvoidChips",[]);coachSetChips("coachSensitiveChips",[])}
       if(a){
@@ -4603,19 +4515,7 @@ create policy "own data" on public.user_data
       $("coachGenerate").textContent=a?"Mettre à jour mon programme":"Créer mon programme";
       return;
     }
-    var doneWeek=data.sessions.filter(function(s){return s.d>=monday()}).length;
     var idx=c.nextIndex%c.program.length,today=c.program[idx];
-    var next=c.program[(idx+1)%c.program.length];
-    $("coachMessage").textContent=c.lastMessage||("Salut"+(a.name?" "+a.name:"")+" ! Objectif : "+COACH_GOALS[a.goal]
-      +(pr.weight?", à "+kg(pr.weight)+" kg":"")+(pr.target?", direction "+kg(pr.target)+" kg":"")
-      +". Aujourd'hui : "+today.name+". Technique propre avant charge lourde.");
-    $("coachWeek").textContent="Semaine en cours : "+Math.min(doneWeek,a.days)+"/"+a.days+" séance"+(a.days>1?"s":"")
-      +" faite"+(doneWeek>1?"s":"")+" · prochaine séance après celle-ci : "+next.name+".";
-    var zs=$("coachZonesSummary");zs.textContent="";
-    var zp=document.createElement("p");zp.className="note";zp.textContent=coachZonesSummaryText(a);zs.appendChild(zp);
-    var zb=document.createElement("button");zb.type="button";zb.className="ghost";zb.textContent="Modifier mes zones";
-    zb.onclick=function(){drawCoach.editing=true;drawCoach();$("coachForm").scrollIntoView({behavior:"smooth"})};
-    zs.appendChild(zb);
     $("coachTodayTitle").textContent="Séance du jour : "+today.name;
     var box=$("coachToday");box.textContent="";
     var card=document.createElement("div");card.className="coachhero";
@@ -4636,33 +4536,10 @@ create policy "own data" on public.user_data
       ol.appendChild(li);
     });
     det.appendChild(ol);card.appendChild(det);box.appendChild(card);
-    var prog=$("coachProgram");prog.textContent="";
-    c.program.forEach(function(d,i){
-      var line=document.createElement("p");
-      line.textContent="Jour "+(i+1)+" · "+d.name+(i===idx?" — aujourd'hui":"")+" · "+d.focus;
-      prog.appendChild(line);
-    });
     coachDrawChat();coachDrawMemory();
-    var adv=[];
-    if(pr.weight){
-      var per=a.goal==="perte"||a.goal==="recomp"?2:a.goal==="muscle"||a.goal==="force"?1.8:1.6;
-      adv.push("Protéines : vise environ "+Math.round(pr.weight*per)+" g par jour ("+String(per).replace(".",",")+" g/kg) pour soutenir ton objectif.");
-    }
-    if(pr.tdee&&pr.goalKcal){
-      var diff=Math.round(pr.tdee-pr.goalKcal);
-      if(diff>50)adv.push("Nutrition : ton objectif calorique crée un déficit estimé de "+nf(diff)+" kcal/jour, cohérent avec une perte progressive. Garde des charges que tu maîtrises.");
-      else if(diff<-50)adv.push("Nutrition : ton objectif calorique est en surplus estimé de "+nf(-diff)+" kcal/jour, utile pour construire du muscle.");
-      else adv.push("Nutrition : ton objectif calorique est proche de ta dépense estimée, bien pour la recomposition et la performance.");
-    }
-    adv.push("Récupération : 7 à 9 h de sommeil et de l'eau tout au long de la journée, surtout les jours de séance.");
-    adv.push("Progression : quand toutes les séries passent proprement, le coach ajoute un peu de charge ou une répétition la fois suivante.");
-    if(a.sensitiveZones.length||a.sensitiveNote)adv.push("Prudence, zones sensibles : "
-      +(a.sensitiveZones.length?a.sensitiveZones.join(", ").toLowerCase():"")
-      +(a.sensitiveNote?" (« "+a.sensitiveNote+" »)":"")
-      +". Le coach allège ou remplace les exercices qui les sollicitent fort. Évite tout exercice qui réveille une douleur, ce n'est pas un avis médical.");
-    var ab=$("coachAdvice");ab.textContent="";
-    adv.forEach(function(t){var p=document.createElement("p");p.className="note";p.textContent=t;ab.appendChild(p)});
   }
+  function coachSoundLabel(){var b=$("coachSoundOpt");if(b)b.textContent="Son en fin de repos : "+(data.sound?"oui":"non")}
+  coachSoundLabel();
   $("coachChatBtn").onclick=function(){
     var p=$("coachChatPanel");p.hidden=!p.hidden;$("coachOptions").hidden=true;
     if(!p.hidden){coachDrawChat();coachDrawMemory();$("coachChatInput").focus()}
@@ -4675,7 +4552,8 @@ create policy "own data" on public.user_data
       var opt=b.dataset.coachOpt;$("coachOptions").hidden=true;
       if(opt==="capacity"){drawCoach.capacity=true;drawCoach();$("coachCapacityForm").scrollIntoView({behavior:"smooth"});return}
       if(opt==="goal"){drawCoach.editing=true;drawCoach();$("coachForm").scrollIntoView({behavior:"smooth"});return}
-      if(opt==="memory"){$("coachChatPanel").hidden=false;$("coachMemoryWrap").hidden=false;coachDrawChat();coachDrawMemory();return}
+      if(opt==="memory"){coachDrawMemory();$("gymPlusWrap").open=true;$("gymMemoryFold").open=true;$("gymMemoryFold").scrollIntoView({behavior:"smooth"});return}
+      if(opt==="sound"){data.sound=!data.sound;save();coachSoundLabel();return}
       if(!data.coach.answers||!data.coach.program.length){$("gymMsg").textContent="Fais d'abord ton test de capacité, ton coach s'occupe du reste.";return}
       if(opt==="legs"){
         var idx=data.coach.program.findIndex(function(d){return /legs|bas du corps/i.test(d.name)});
@@ -4740,7 +4618,6 @@ create policy "own data" on public.user_data
     drawCoach.editing=false;save();drawStats();drawCoach();
     $("gymMsg").textContent="Programme du coach créé : "+answers.days+" séances par semaine, objectif "+COACH_GOALS[answers.goal]+".";
   });
-  $("coachEdit").onclick=function(){drawCoach.editing=true;drawCoach()};
   $("coachChatForm").addEventListener("submit",function(ev){
     ev.preventDefault();
     var input=$("coachChatInput"),text=input.value.trim().slice(0,300);
@@ -4812,16 +4689,7 @@ create policy "own data" on public.user_data
     c.lastMessage=msg;
     return msg;
   }
-  (function(){
-    var plus=$("gymPlusBody");
-    var extras=document.createElement("div");extras.id="coachPlusExtras";extras.hidden=true;
-    ["coachMessage","coachWeek","coachZonesSummary","coachEdit"].forEach(function(id){extras.appendChild($(id))});
-    document.querySelectorAll("#coachPlan details.gymfold, #coachPlan details.coachweek").forEach(function(d){extras.appendChild(d)});
-    var disc=document.querySelector("#coachPlan > p.note");if(disc)extras.appendChild(disc);
-    plus.insertBefore(extras,plus.firstChild);
-    plus.appendChild($("gymPersonalize"));
-    $("gymPlusWrap").parentNode.insertBefore($("gymMsg"),$("gymPlusWrap"));
-  })();
+  $("gymPlusWrap").parentNode.insertBefore($("gymMsg"),$("gymPlusWrap"));
   drawPrograms();drawGroups();drawAll();drawCoach();
 })();
 
