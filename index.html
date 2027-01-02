@@ -3189,6 +3189,8 @@ create policy "own data" on public.user_data
 #gym .capq .cap{display:block;margin-bottom:10px}
 #gym .capchips{display:flex;flex-wrap:wrap;gap:10px}
 #gym .capchips .coachchip{min-height:52px;padding:12px 18px;font-size:1rem}
+#gym .sensgroup{flex-basis:100%;font-weight:800;color:var(--text);margin:10px 0 2px;font-size:.95rem}
+#gym .coachchips .sensgroup:first-of-type{margin-top:2px}
 #gym #gymPlusWrap .sec{border:0;background:transparent;padding:14px 0;box-shadow:none}
 #gym #gymPlusWrap .sec+.sec{border-top:1px solid var(--hair);border-radius:0}
 
@@ -3214,6 +3216,7 @@ create policy "own data" on public.user_data
       <button type="button" class="ghost" data-coach-opt="hard">Plus dur</button>
       <button type="button" class="ghost" data-coach-opt="easy">Plus facile</button>
       <button type="button" class="ghost" data-coach-opt="goal">Changer d'objectif et mes zones</button>
+      <button type="button" class="ghost" data-coach-opt="sensitive">Zones sensibles / douleurs</button>
       <button type="button" class="ghost" data-coach-opt="capacity">Refaire le test de capacité et mon matériel</button>
       <button type="button" class="ghost" data-coach-opt="memory">Ce que le coach retient de moi</button>
       <button type="button" class="ghost" data-coach-opt="sound" id="coachSoundOpt">Son en fin de repos : non</button>
@@ -3229,6 +3232,10 @@ create policy "own data" on public.user_data
       <form class="coachform" id="coachCapacityForm" hidden>
         <h3>Test de capacité</h3>
         <p class="note">Quelques réponses rapides, et ton coach adapte tout : exercices, niveau et matériel.</p>
+        <div class="capq"><span class="cap">D'abord : où as-tu mal ou une zone sensible ?</span>
+          <p class="note">Touche simplement les endroits concernés, plusieurs choix possibles. Ton coach évitera ou allègera les exercices qui les sollicitent fort.</p>
+          <div class="capchips coachchips" id="capSensitiveChips" role="group" aria-label="Zones sensibles ou douloureuses"></div>
+          <label class="field" style="margin-top:12px"><span class="cap">Autre précision (optionnel)</span><input id="capSensitiveNote" maxlength="160" placeholder="ex. coude droit sensible depuis un mois"></label></div>
         <div class="capq"><span class="cap">Combien de pompes peux-tu faire d'affilée ?</span><div class="capchips" id="capPushups" role="group" aria-label="Pompes"></div></div>
         <div class="capq"><span class="cap">Et des tractions ?</span><div class="capchips" id="capPullups" role="group" aria-label="Tractions"></div></div>
         <div class="capq"><span class="cap">Squats au poids du corps d'affilée ?</span><div class="capchips" id="capSquats" role="group" aria-label="Squats"></div></div>
@@ -3255,7 +3262,7 @@ create policy "own data" on public.user_data
           <div class="coachchips" id="coachFocusChips" role="group" aria-label="Zones à privilégier"></div></div>
         <div class="field"><span class="cap">Zones à éviter (plusieurs choix possibles)</span>
           <div class="coachchips" id="coachAvoidChips" role="group" aria-label="Zones à éviter"></div></div>
-        <div class="field"><span class="cap">Zones sensibles ou où ça fait mal (plusieurs choix possibles)</span>
+        <div class="field"><span class="cap">Où as-tu mal ou une zone sensible ? (plusieurs choix possibles)</span>
           <p class="note">Choisis simplement les endroits concernés : le coach allège ou remplace les exercices qui les sollicitent fort.</p>
           <div class="coachchips" id="coachSensitiveChips" role="group" aria-label="Zones sensibles"></div></div>
         <label class="field"><span class="cap">Autre précision (optionnel)</span><input id="coachSensitiveNote" maxlength="160" placeholder="ex. épaule droite sensible depuis un mois"></label>
@@ -3652,7 +3659,22 @@ create policy "own data" on public.user_data
   }
 
   var COACH_ZONE_VALUES=["Pectoraux","Dos","Épaules","Biceps","Triceps","Jambes","Fessiers","Mollets","Abdos","Cardio / Full body"];
-  var COACH_SENSITIVE_VALUES=["Épaule","Coude","Poignet","Bas du dos","Genou","Cheville","Hanche","Nuque"];
+  var COACH_SENSITIVE_GROUPS_LIST=[["Haut du corps",["Épaule gauche","Épaule droite","Coude gauche","Coude droit","Poignet gauche","Poignet droit","Main / doigts","Pectoraux","Nuque"]],
+    ["Dos et ventre",["Haut du dos","Bas du dos","Abdos"]],
+    ["Bas du corps",["Hanche gauche","Hanche droite","Cuisse","Genou gauche","Genou droit","Tibia","Mollet","Cheville gauche","Cheville droite","Pied"]]];
+  var COACH_SENSITIVE_VALUES=COACH_SENSITIVE_GROUPS_LIST.reduce(function(a,g){return a.concat(g[1])},[]);
+  var COACH_SENSITIVE_OLD={"Épaule":["Épaule gauche","Épaule droite"],"Coude":["Coude gauche","Coude droit"],
+    "Poignet":["Poignet gauche","Poignet droit"],"Genou":["Genou gauche","Genou droit"],
+    "Cheville":["Cheville gauche","Cheville droite"],"Hanche":["Hanche gauche","Hanche droite"],
+    "Bas du dos":["Bas du dos"],"Nuque":["Nuque"]};
+  function cleanSensitiveList(v){
+    var out=[];
+    if(Array.isArray(v))v.forEach(function(x){
+      var vals=COACH_SENSITIVE_VALUES.indexOf(x)>=0?[x]:(COACH_SENSITIVE_OLD[x]||[]);
+      vals.forEach(function(z){if(out.indexOf(z)<0)out.push(z)});});
+    return out.slice(0,COACH_SENSITIVE_VALUES.length);
+  }
+  function sensitiveBase(z){return String(z||"").replace(/ (gauche|droite|droit)$/,"")}
   function cleanZoneList(v,legacy,allowed){
     var out=[];
     if(Array.isArray(v))v.forEach(function(x){if(allowed.indexOf(x)>=0&&out.indexOf(x)<0)out.push(x)});
@@ -3661,9 +3683,19 @@ create policy "own data" on public.user_data
   }
   function sensitiveFromText(t){
     var x=String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),out=[];
-    [["epaule","Épaule"],["coude","Coude"],["poignet","Poignet"],["bas du dos","Bas du dos"],["lombaire","Bas du dos"],
-     ["genou","Genou"],["cheville","Cheville"],["hanche","Hanche"],["nuque","Nuque"],["cou ","Nuque"]]
-     .forEach(function(m){if(x.indexOf(m[0])>=0&&out.indexOf(m[1])<0)out.push(m[1])});
+    function add(z){if(out.indexOf(z)<0)out.push(z)}
+    [["epaule","Épaule"],["coude","Coude"],["poignet","Poignet"],["genoux","Genou"],["genou","Genou"],
+     ["cheville","Cheville"],["hanche","Hanche"]].forEach(function(m){
+      var i=x.indexOf(m[0]);if(i<0)return;
+      var around=x.slice(Math.max(0,i-12),i+m[0].length+14);
+      var fem=["Épaule","Cheville","Hanche"].indexOf(m[1])>=0;
+      if(/gauche/.test(around))add(m[1]+" gauche");
+      else if(/droit/.test(around))add(m[1]+(fem?" droite":" droit"));
+      else{add(m[1]+" gauche");add(m[1]+(fem?" droite":" droit"))}});
+    [["bas du dos","Bas du dos"],["lombaire","Bas du dos"],["haut du dos","Haut du dos"],
+     ["nuque","Nuque"],["main","Main / doigts"],["doigt","Main / doigts"],["pectoraux","Pectoraux"],
+     ["abdos","Abdos"],["abdominaux","Abdos"],["cuisse","Cuisse"],["tibia","Tibia"],["mollet","Mollet"],["pied","Pied"]]
+     .forEach(function(m){if(x.indexOf(m[0])>=0)add(m[1])});
     return out;
   }
   function cleanCoach(v){
@@ -3680,7 +3712,7 @@ create policy "own data" on public.user_data
         equipment:cleanZoneList(a.equipment,"",["rien","haltere1","halteres2","barre-traction","sac","poids","elastiques","banc","salle"]),
         focusGroups:cleanZoneList(a.focusGroups,a.focus,COACH_ZONE_VALUES),
         avoidGroups:cleanZoneList(a.avoidGroups,a.avoid,COACH_ZONE_VALUES),
-        sensitiveZones:cleanZoneList(a.sensitiveZones,"",COACH_SENSITIVE_VALUES).concat(
+        sensitiveZones:cleanSensitiveList(a.sensitiveZones).concat(
           Array.isArray(a.sensitiveZones)?[]:sensitiveFromText(a.limits)).filter(function(x,i,arr){return arr.indexOf(x)===i}),
         sensitiveNote:String(a.sensitiveNote!=null?a.sensitiveNote:(a.limits||"")).slice(0,160)};
       o.answers.focus=o.answers.focusGroups[0]||"";o.answers.avoid=o.answers.avoidGroups[0]||"";
@@ -3693,6 +3725,8 @@ create policy "own data" on public.user_data
         plank:["0-20s","20-45s","45-90s","90s+"].indexOf(cp.plank)>=0?cp.plank:"",
         experience:["jamais","quelques-mois","1-an","plusieurs-annees"].indexOf(cp.experience)>=0?cp.experience:"",
         equipment:cleanZoneList(cp.equipment,"",["rien","haltere1","halteres2","barre-traction","sac","poids","elastiques","banc","salle"]),
+        sensitiveZones:cleanSensitiveList(cp.sensitiveZones),
+        sensitiveNote:String(cp.sensitiveNote||"").slice(0,160),
         date:clamp(+cp.date,0,4102444800000,0)};}
     if(Array.isArray(v.program))o.program=v.program.slice(0,6).filter(function(d){return d&&Array.isArray(d.ex)}).map(function(d){
       return{name:String(d.name||"Séance").slice(0,60),focus:String(d.focus||"").slice(0,80),
@@ -3718,7 +3752,7 @@ create policy "own data" on public.user_data
           return{id:String(n.id||n.date||"").slice(0,40),date:clamp(+n.date,0,4102444800000,0),text:n.text.slice(0,300),kind:String(n.kind||"note").slice(0,30)}}):[],
         prefs:{avoidGroups:cleanZoneList(mp.avoidGroups,mp.avoid,COACH_ZONE_VALUES),
           focusGroups:cleanZoneList(mp.focusGroups,mp.focus,COACH_ZONE_VALUES),
-          sensitiveZones:cleanZoneList(mp.sensitiveZones,"",COACH_SENSITIVE_VALUES),
+          sensitiveZones:cleanSensitiveList(mp.sensitiveZones),
           avoid:"",focus:"",
           intensity:["light","normal","hard"].indexOf(mp.intensity)>=0?mp.intensity:"",
           duration:["short","normal"].indexOf(mp.duration)>=0?mp.duration:"",
@@ -4455,21 +4489,33 @@ create policy "own data" on public.user_data
     "Coude":["Barre au front","Dips","Extension haltère au-dessus de la tête","Curl biceps barre"],
     "Poignet":["Curl biceps barre","Développé couché","Pompes","Pompes diamant","Farmer's walk"],
     "Bas du dos":["Soulevé de terre","Soulevé de terre roumain","Rowing barre","Squat","Kettlebell swing","Thrusters haltères"],
-    "Genou":["Squat","Fentes haltères","Leg extension","Step-up haltères","Squat bulgare","Fentes marchées","Burpees","Corde à sauter","Hack squat"],
+    "Genou":["Squat","Goblet squat","Squat au poids du corps","Presse à cuisses","Fentes haltères","Leg extension","Step-up haltères","Squat bulgare","Fentes marchées","Burpees","Corde à sauter","Hack squat","Mountain climbers"],
     "Cheville":["Corde à sauter","Burpees","Mollets debout","Fentes marchées","Mountain climbers"],
     "Hanche":["Squat","Soulevé de terre sumo","Fentes haltères","Squat bulgare","Fentes marchées"],
-    "Nuque":["Shrugs haltères","Développé militaire barre","Développé épaules machine"]};
+    "Nuque":["Shrugs haltères","Développé militaire barre","Développé épaules machine"],
+    "Main / doigts":["Farmer's walk","Curl biceps barre","Tractions"],
+    "Pectoraux":["Développé couché","Dips","Pompes","Pompes diamant"],
+    "Haut du dos":["Rowing barre","Tractions","Shrugs haltères"],
+    "Abdos":["Relevés de jambes","Russian twist","Mountain climbers"],
+    "Cuisse":["Squat","Fentes haltères","Leg extension","Leg curl","Squat bulgare"],
+    "Tibia":["Corde à sauter","Burpees","Mollets debout"],
+    "Mollet":["Mollets debout","Corde à sauter","Burpees"],
+    "Pied":["Corde à sauter","Burpees","Fentes marchées","Mountain climbers"]};
   var COACH_SENSITIVE_GROUPS={
     "Épaule":["Épaules","Pectoraux","Triceps"],"Coude":["Biceps","Triceps"],"Poignet":["Biceps","Pectoraux","Dos"],
     "Bas du dos":["Dos","Jambes","Fessiers"],"Genou":["Jambes","Fessiers","Cardio / Full body"],
-    "Cheville":["Mollets","Jambes","Cardio / Full body"],"Hanche":["Jambes","Fessiers"],"Nuque":["Épaules","Dos"]};
+    "Cheville":["Mollets","Jambes","Cardio / Full body"],"Hanche":["Jambes","Fessiers"],"Nuque":["Épaules","Dos"],
+    "Main / doigts":["Biceps","Dos","Pectoraux"],"Pectoraux":["Pectoraux","Épaules","Triceps"],
+    "Haut du dos":["Dos","Épaules"],"Abdos":["Abdos","Dos"],"Cuisse":["Jambes","Fessiers"],
+    "Tibia":["Jambes","Mollets","Cardio / Full body"],"Mollet":["Mollets","Jambes","Cardio / Full body"],
+    "Pied":["Mollets","Jambes","Cardio / Full body"]};
   function coachSensitiveHits(lib,answers){
     return (answers.sensitiveZones||[]).filter(function(z){
-      return (COACH_SENSITIVE_HARD[z]||[]).indexOf(lib[0])>=0;});
+      return (COACH_SENSITIVE_HARD[sensitiveBase(z)]||[]).indexOf(lib[0])>=0;});
   }
   function coachSensitiveSoft(lib,answers){
     return (answers.sensitiveZones||[]).filter(function(z){
-      return (COACH_SENSITIVE_GROUPS[z]||[]).indexOf(lib[1])>=0;});
+      return (COACH_SENSITIVE_GROUPS[sensitiveBase(z)]||[]).indexOf(lib[1])>=0;});
   }
   function coachZoneLabel(g){return g==="Cardio / Full body"?"Cardio":g}
   function coachProfile(){
@@ -4623,8 +4669,7 @@ create policy "own data" on public.user_data
   var COACH_GROUP_WORDS={"pectoraux":"Pectoraux","pecs":"Pectoraux","poitrine":"Pectoraux","dos":"Dos","epaules":"Épaules","biceps":"Biceps","triceps":"Triceps","jambes":"Jambes","jambe":"Jambes","fessiers":"Fessiers","fesses":"Fessiers","mollets":"Mollets","abdos":"Abdos","abdominaux":"Abdos","cardio":"Cardio / Full body"};
   function coachGroupIn(t){for(var k in COACH_GROUP_WORDS)if(t.indexOf(k)>=0)return COACH_GROUP_WORDS[k];return ""}
   function coachGroupsIn(t){var out=[];for(var k in COACH_GROUP_WORDS)if(t.indexOf(k)>=0&&out.indexOf(COACH_GROUP_WORDS[k])<0)out.push(COACH_GROUP_WORDS[k]);return out}
-  var COACH_SENSITIVE_WORDS={"epaule":"Épaule","coude":"Coude","poignet":"Poignet","bas du dos":"Bas du dos","lombaire":"Bas du dos","genou":"Genou","cheville":"Cheville","hanche":"Hanche","nuque":"Nuque"};
-  function coachSensitiveIn(t){var out=[];for(var k in COACH_SENSITIVE_WORDS)if(t.indexOf(k)>=0&&out.indexOf(COACH_SENSITIVE_WORDS[k])<0)out.push(COACH_SENSITIVE_WORDS[k]);return out}
+  function coachSensitiveIn(t){return sensitiveFromText(t)}
   function coachAddZones(list,zones){zones.forEach(function(z){if(list.indexOf(z)<0)list.push(z)});return list}
   function coachRemember(text,kind){
     var m=data.coach.memory;
@@ -4685,6 +4730,7 @@ create policy "own data" on public.user_data
       var zones=coachSensitiveIn(t);
       if(zones.length){
         coachAddZones(a.sensitiveZones,zones);coachAddZones(m.prefs.sensitiveZones,zones);
+        if(c.capacity)coachAddZones(c.capacity.sensitiveZones||(c.capacity.sensitiveZones=[]),zones);
         coachRegen();
         return "Je retiens"+name+" : zone"+(zones.length>1?"s":"")+" sensible"+(zones.length>1?"s":"")+" "+zones.join(", ").toLowerCase()
           +" (en plus de ce que tu m'avais déjà dit). J'ai régénéré ton programme en évitant ou allégeant les exercices qui la sollicitent fort, avec des alternatives plus douces. Si la douleur persiste ou s'aggrave, arrête et demande conseil à un professionnel de santé : je ne remplace pas un avis médical.";
@@ -4775,7 +4821,8 @@ create policy "own data" on public.user_data
   function coachSetChips(id,selected){
     var box=$(id);if(!box)return;
     Array.prototype.forEach.call(box.children,function(b){
-      b.setAttribute("aria-pressed",b.dataset.value&&selected.indexOf(b.dataset.value)>=0?"true":"false");
+      if(b.dataset&&b.dataset.value!==undefined)
+        b.setAttribute("aria-pressed",b.dataset.value&&selected.indexOf(b.dataset.value)>=0?"true":"false");
     });
     if(box.children.length&&!box.children[0].dataset.value&&!selected.length)
       box.children[0].setAttribute("aria-pressed","true");
@@ -4783,7 +4830,7 @@ create policy "own data" on public.user_data
   function coachGetChips(id){
     var box=$(id),out=[];
     if(box)Array.prototype.forEach.call(box.children,function(b){
-      if(b.dataset.value&&b.getAttribute("aria-pressed")==="true")out.push(b.dataset.value)});
+      if(b.dataset&&b.dataset.value&&b.getAttribute("aria-pressed")==="true")out.push(b.dataset.value)});
     return out;
   }
   function coachBuildSingle(id,values,labels){
@@ -4802,6 +4849,28 @@ create policy "own data" on public.user_data
     Array.prototype.forEach.call(box.children,function(b){b.setAttribute("aria-pressed",b.dataset.value===value?"true":"false")});
   }
   var COACH_EQUIPMENT=[["rien","Rien du tout"],["haltere1","1 haltère"],["halteres2","2 haltères"],["barre-traction","Barre de traction"],["sac","Sac lesté / sac à dos"],["poids","Poids / disques"],["elastiques","Élastiques"],["banc","Banc"],["salle","Salle de sport"]];
+  function coachBuildSensitiveChips(id){
+    var box=$(id);if(!box||box.children.length)return;
+    var none=document.createElement("button");none.type="button";none.className="coachchip";
+    none.textContent="Aucune douleur";none.dataset.value="";none.setAttribute("aria-pressed","false");
+    none.onclick=function(){Array.prototype.forEach.call(box.querySelectorAll(".coachchip"),function(b){b.setAttribute("aria-pressed","false")});
+      none.setAttribute("aria-pressed","true")};
+    box.appendChild(none);
+    COACH_SENSITIVE_GROUPS_LIST.forEach(function(g){
+      var h=document.createElement("div");h.className="sensgroup";h.textContent=g[0];box.appendChild(h);
+      g[1].forEach(function(v){
+        var b=document.createElement("button");b.type="button";b.className="coachchip";
+        b.textContent=v;b.dataset.value=v;b.setAttribute("aria-pressed","false");
+        b.onclick=function(){
+          var on=b.getAttribute("aria-pressed")==="true";
+          b.setAttribute("aria-pressed",on?"false":"true");
+          if(!on)none.setAttribute("aria-pressed","false");
+          else if(!coachGetChips(id).length)none.setAttribute("aria-pressed","true");
+        };
+        box.appendChild(b);
+      });
+    });
+  }
   function coachBuildCapacity(){
     coachBuildSingle("capPushups",["0","1-5","6-15","16-30","30+"],["0","1 à 5","6 à 15","16 à 30","30 et +"]);
     coachBuildSingle("capPullups",["0","1-3","4-8","9+","sais-pas"],["0","1 à 3","4 à 8","9 et +","Je sais pas"]);
@@ -4809,10 +4878,20 @@ create policy "own data" on public.user_data
     coachBuildSingle("capPlank",["0-20s","20-45s","45-90s","90s+"],["Moins de 20 s","20 à 45 s","45 à 90 s","Plus de 90 s"]);
     coachBuildSingle("capExperience",["jamais","quelques-mois","1-an","plusieurs-annees"],["Jamais","Quelques mois","Environ 1 an","Plusieurs années"]);
     coachBuildChips("capEquipment",COACH_EQUIPMENT.map(function(x){return x[0]}),COACH_EQUIPMENT.map(function(x){return x[1]}),false);
+    coachBuildSensitiveChips("capSensitiveChips");
     var cap=data.coach.capacity;
     if(cap){coachSetSingle("capPushups",cap.pushups);coachSetSingle("capPullups",cap.pullups);
       coachSetSingle("capSquats",cap.squats);coachSetSingle("capPlank",cap.plank);
-      coachSetSingle("capExperience",cap.experience);coachSetChips("capEquipment",cap.equipment);}
+      coachSetSingle("capExperience",cap.experience);coachSetChips("capEquipment",cap.equipment);
+      coachSetChips("capSensitiveChips",(cap.sensitiveZones&&cap.sensitiveZones.length)?cap.sensitiveZones:
+        (data.coach.answers?data.coach.answers.sensitiveZones:data.coach.memory.prefs.sensitiveZones));
+      $("capSensitiveNote").value=cap.sensitiveNote||(data.coach.answers?data.coach.answers.sensitiveNote:"");}
+  }
+  function coachPrefillSensitive(){
+    if(data.coach.capacity)return;
+    var zones=data.coach.answers?data.coach.answers.sensitiveZones:data.coach.memory.prefs.sensitiveZones;
+    coachSetChips("capSensitiveChips",zones||[]);
+    if(data.coach.answers)$("capSensitiveNote").value=data.coach.answers.sensitiveNote||"";
   }
   function coachLevelFromCapacity(cap){
     var score=0;
@@ -4825,7 +4904,7 @@ create policy "own data" on public.user_data
     var c=data.coach;c.enabled=true;
     $("coachBody").hidden=false;
     $("coachState").textContent="Ton coach est là, toujours.";
-    coachBuildCapacity();coachDrawMemory();
+    coachBuildCapacity();coachPrefillSensitive();coachDrawMemory();
     var showCapacity=!c.capacity||drawCoach.capacity;
     $("coachCapacityForm").hidden=!showCapacity;
     if(showCapacity){$("coachForm").hidden=true;$("coachPlan").hidden=true;
@@ -4840,7 +4919,7 @@ create policy "own data" on public.user_data
     $("coachProfile").textContent=bits.length?"D'après ton profil : "+bits.join(" · ")+".":"Complète ton profil dans Suivi pour un programme encore plus adapté.";
     coachBuildChips("coachFocusChips",COACH_ZONE_VALUES,COACH_ZONE_VALUES.map(coachZoneLabel),false);
     coachBuildChips("coachAvoidChips",COACH_ZONE_VALUES,COACH_ZONE_VALUES.map(coachZoneLabel),false);
-    coachBuildChips("coachSensitiveChips",COACH_SENSITIVE_VALUES,null,true);
+    coachBuildSensitiveChips("coachSensitiveChips");
     var editing=!a||!c.program.length||drawCoach.editing;
     if(editing&&!a&&c.capacity){$("coachLevel").value=coachLevelFromCapacity(c.capacity);
       $("coachEquip").value=c.capacity.equipment.indexOf("salle")>=0?"salle":
@@ -4848,7 +4927,10 @@ create policy "own data" on public.user_data
     $("coachForm").hidden=!editing;
     $("coachPlan").hidden=editing;
     if(editing){
-      if(!a){coachSetChips("coachFocusChips",[]);coachSetChips("coachAvoidChips",[]);coachSetChips("coachSensitiveChips",[])}
+      if(!a){coachSetChips("coachFocusChips",[]);coachSetChips("coachAvoidChips",[]);
+        var capZones=c.capacity&&c.capacity.sensitiveZones?c.capacity.sensitiveZones:c.memory.prefs.sensitiveZones;
+        coachSetChips("coachSensitiveChips",capZones||[]);
+        $("coachSensitiveNote").value=(c.capacity&&c.capacity.sensitiveNote)||"";}
       if(a){
         $("coachName").value=a.name;$("coachGoal").value=a.goal;$("coachLevel").value=a.level;
         $("coachDays").value=String(a.days);$("coachEquip").value=a.equip;
@@ -4895,6 +4977,9 @@ create policy "own data" on public.user_data
       var opt=b.dataset.coachOpt;$("coachOptions").hidden=true;
       if(opt==="capacity"){drawCoach.capacity=true;drawCoach();$("coachCapacityForm").scrollIntoView({behavior:"smooth"});return}
       if(opt==="goal"){drawCoach.editing=true;drawCoach();$("coachForm").scrollIntoView({behavior:"smooth"});return}
+      if(opt==="sensitive"){
+        if(!data.coach.capacity){drawCoach.capacity=true;drawCoach();$("capSensitiveChips").scrollIntoView({behavior:"smooth"});return}
+        drawCoach.editing=true;drawCoach();$("coachSensitiveChips").scrollIntoView({behavior:"smooth"});return}
       if(opt==="memory"){coachDrawMemory();$("gymPlusWrap").open=true;$("gymMemoryFold").open=true;$("gymMemoryFold").scrollIntoView({behavior:"smooth"});return}
       if(opt==="sound"){data.sound=!data.sound;save();coachSoundLabel();return}
       if(!data.coach.answers||!data.coach.program.length){$("gymMsg").textContent="Fais d'abord ton test de capacité, ton coach s'occupe du reste.";return}
@@ -4919,15 +5004,20 @@ create policy "own data" on public.user_data
     if(!equipment.length)equipment=["rien"];
     var cap={pushups:coachGetSingle("capPushups"),pullups:coachGetSingle("capPullups"),
       squats:coachGetSingle("capSquats"),plank:coachGetSingle("capPlank"),
-      experience:coachGetSingle("capExperience"),equipment:equipment,date:Date.now()};
+      experience:coachGetSingle("capExperience"),equipment:equipment,
+      sensitiveZones:coachGetChips("capSensitiveChips"),
+      sensitiveNote:$("capSensitiveNote").value.trim().slice(0,160),date:Date.now()};
     if(!cap.pushups||!cap.pullups||!cap.squats||!cap.plank||!cap.experience){
       $("gymMsg").textContent="Réponds à chaque question du test, ton coach a besoin de tout pour bien t'adapter.";return}
     data.coach.capacity=cap;data.coach.enabled=true;drawCoach.capacity=false;
     var level=coachLevelFromCapacity(cap);
     var equip=equipment.indexOf("salle")>=0?"salle":
       ["haltere1","halteres2","sac","poids"].some(function(x){return equipment.indexOf(x)>=0})?"halteres":"corps";
+    data.coach.memory.prefs.sensitiveZones=cap.sensitiveZones.slice();
     if(data.coach.answers){
       data.coach.answers.level=level;data.coach.answers.equip=equip;data.coach.answers.equipment=equipment.slice();
+      data.coach.answers.sensitiveZones=cap.sensitiveZones.slice();
+      data.coach.answers.sensitiveNote=cap.sensitiveNote;data.coach.answers.limits=cap.sensitiveNote;
       coachRegen();
       data.coach.lastMessage="Test de capacité enregistré : niveau "+({debutant:"débutant",intermediaire:"intermédiaire",avance:"avancé"}[level])
         +", matériel pris en compte. Ton programme est adapté"
@@ -4935,7 +5025,8 @@ create policy "own data" on public.user_data
         +(equipment.indexOf("barre-traction")>=0?" (tractions au programme grâce à ta barre)":"")+".";
       drawCoach.editing=false;
     }else drawCoach.editing=true;
-    coachRemember("Test de capacité : pompes "+cap.pushups+", tractions "+cap.pullups+", matériel "+equipment.join(", "),"capacity");
+    coachRemember("Test de capacité : pompes "+cap.pushups+", tractions "+cap.pullups+", matériel "+equipment.join(", ")
+      +(cap.sensitiveZones.length?", zones sensibles : "+cap.sensitiveZones.join(", "):", aucune douleur"),"capacity");
     save();drawCoach();
     $("gymMsg").textContent="Test de capacité enregistré, ton coach adapte ton programme.";
   });
@@ -4952,6 +5043,7 @@ create policy "own data" on public.user_data
       focus:focusGroups[0]||"",avoid:avoidGroups[0]||"",limits:sensitiveNote};
     var mp=data.coach.memory.prefs;
     mp.focusGroups=focusGroups.slice();mp.avoidGroups=avoidGroups.slice();mp.sensitiveZones=sensitiveZones.slice();
+    if(data.coach.capacity){data.coach.capacity.sensitiveZones=sensitiveZones.slice();data.coach.capacity.sensitiveNote=sensitiveNote;}
     mp.focus=answers.focus;mp.avoid=answers.avoid;
     data.coach.answers=answers;
     data.coach.program=coachGenerate(answers);
@@ -5325,7 +5417,22 @@ create policy "own data" on public.user_data
   function cleanSessions(a){if(!Array.isArray(a))return[];return a.filter(function(s){return s&&Array.isArray(s.ex)&&isFinite(+s.d)}).slice(0,500).map(function(s){return{id:String(s.id||s.d),d:+s.d,name:String(s.name||"Séance").slice(0,60),duration:num(Math.round(+s.duration),0,86400,0),ex:cleanEx(s.ex)}})}
 
   var COACH_ZONE_VALUES=["Pectoraux","Dos","Épaules","Biceps","Triceps","Jambes","Fessiers","Mollets","Abdos","Cardio / Full body"];
-  var COACH_SENSITIVE_VALUES=["Épaule","Coude","Poignet","Bas du dos","Genou","Cheville","Hanche","Nuque"];
+  var COACH_SENSITIVE_GROUPS_LIST=[["Haut du corps",["Épaule gauche","Épaule droite","Coude gauche","Coude droit","Poignet gauche","Poignet droit","Main / doigts","Pectoraux","Nuque"]],
+    ["Dos et ventre",["Haut du dos","Bas du dos","Abdos"]],
+    ["Bas du corps",["Hanche gauche","Hanche droite","Cuisse","Genou gauche","Genou droit","Tibia","Mollet","Cheville gauche","Cheville droite","Pied"]]];
+  var COACH_SENSITIVE_VALUES=COACH_SENSITIVE_GROUPS_LIST.reduce(function(a,g){return a.concat(g[1])},[]);
+  var COACH_SENSITIVE_OLD={"Épaule":["Épaule gauche","Épaule droite"],"Coude":["Coude gauche","Coude droit"],
+    "Poignet":["Poignet gauche","Poignet droit"],"Genou":["Genou gauche","Genou droit"],
+    "Cheville":["Cheville gauche","Cheville droite"],"Hanche":["Hanche gauche","Hanche droite"],
+    "Bas du dos":["Bas du dos"],"Nuque":["Nuque"]};
+  function cleanSensitiveList(v){
+    var out=[];
+    if(Array.isArray(v))v.forEach(function(x){
+      var vals=COACH_SENSITIVE_VALUES.indexOf(x)>=0?[x]:(COACH_SENSITIVE_OLD[x]||[]);
+      vals.forEach(function(z){if(out.indexOf(z)<0)out.push(z)});});
+    return out.slice(0,COACH_SENSITIVE_VALUES.length);
+  }
+  function sensitiveBase(z){return String(z||"").replace(/ (gauche|droite|droit)$/,"")}
   function cleanZoneList(v,legacy,allowed){
     var out=[];
     if(Array.isArray(v))v.forEach(function(x){if(allowed.indexOf(x)>=0&&out.indexOf(x)<0)out.push(x)});
@@ -5334,9 +5441,19 @@ create policy "own data" on public.user_data
   }
   function sensitiveFromText(t){
     var x=String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),out=[];
-    [["epaule","Épaule"],["coude","Coude"],["poignet","Poignet"],["bas du dos","Bas du dos"],["lombaire","Bas du dos"],
-     ["genou","Genou"],["cheville","Cheville"],["hanche","Hanche"],["nuque","Nuque"],["cou ","Nuque"]]
-     .forEach(function(m){if(x.indexOf(m[0])>=0&&out.indexOf(m[1])<0)out.push(m[1])});
+    function add(z){if(out.indexOf(z)<0)out.push(z)}
+    [["epaule","Épaule"],["coude","Coude"],["poignet","Poignet"],["genoux","Genou"],["genou","Genou"],
+     ["cheville","Cheville"],["hanche","Hanche"]].forEach(function(m){
+      var i=x.indexOf(m[0]);if(i<0)return;
+      var around=x.slice(Math.max(0,i-12),i+m[0].length+14);
+      var fem=["Épaule","Cheville","Hanche"].indexOf(m[1])>=0;
+      if(/gauche/.test(around))add(m[1]+" gauche");
+      else if(/droit/.test(around))add(m[1]+(fem?" droite":" droit"));
+      else{add(m[1]+" gauche");add(m[1]+(fem?" droite":" droit"))}});
+    [["bas du dos","Bas du dos"],["lombaire","Bas du dos"],["haut du dos","Haut du dos"],
+     ["nuque","Nuque"],["main","Main / doigts"],["doigt","Main / doigts"],["pectoraux","Pectoraux"],
+     ["abdos","Abdos"],["abdominaux","Abdos"],["cuisse","Cuisse"],["tibia","Tibia"],["mollet","Mollet"],["pied","Pied"]]
+     .forEach(function(m){if(x.indexOf(m[0])>=0)add(m[1])});
     return out;
   }
   function cleanCoach(v){
@@ -5352,11 +5469,21 @@ create policy "own data" on public.user_data
         equipment:cleanZoneList(a.equipment,"",["rien","haltere1","halteres2","barre-traction","sac","poids","elastiques","banc","salle"]),
         focusGroups:cleanZoneList(a.focusGroups,a.focus,COACH_ZONE_VALUES),
         avoidGroups:cleanZoneList(a.avoidGroups,a.avoid,COACH_ZONE_VALUES),
-        sensitiveZones:cleanZoneList(a.sensitiveZones,"",COACH_SENSITIVE_VALUES).concat(
+        sensitiveZones:cleanSensitiveList(a.sensitiveZones).concat(
           Array.isArray(a.sensitiveZones)?[]:sensitiveFromText(a.limits)).filter(function(x,i,arr){return arr.indexOf(x)===i}),
         sensitiveNote:String(a.sensitiveNote!=null?a.sensitiveNote:(a.limits||"")).slice(0,160)};
       o.answers.focus=o.answers.focusGroups[0]||"";o.answers.avoid=o.answers.avoidGroups[0]||"";
       o.answers.limits=o.answers.sensitiveNote;}
+    if(v.capacity&&typeof v.capacity==="object"&&!Array.isArray(v.capacity)){var cp=v.capacity;
+      o.capacity={pushups:["0","1-5","6-15","16-30","30+"].indexOf(cp.pushups)>=0?cp.pushups:"",
+        pullups:["0","1-3","4-8","9+","sais-pas"].indexOf(cp.pullups)>=0?cp.pullups:"",
+        squats:["0-10","11-25","26-50","50+"].indexOf(cp.squats)>=0?cp.squats:"",
+        plank:["0-20s","20-45s","45-90s","90s+"].indexOf(cp.plank)>=0?cp.plank:"",
+        experience:["jamais","quelques-mois","1-an","plusieurs-annees"].indexOf(cp.experience)>=0?cp.experience:"",
+        equipment:cleanZoneList(cp.equipment,"",["rien","haltere1","halteres2","barre-traction","sac","poids","elastiques","banc","salle"]),
+        sensitiveZones:cleanSensitiveList(cp.sensitiveZones),
+        sensitiveNote:String(cp.sensitiveNote||"").slice(0,160),
+        date:num(+cp.date,0,4102444800000,0)};}
     if(Array.isArray(v.program))o.program=v.program.slice(0,6).filter(function(d){return d&&Array.isArray(d.ex)}).map(function(d){
       return{name:String(d.name||"Séance").slice(0,60),focus:String(d.focus||"").slice(0,80),
         ex:d.ex.slice(0,12).filter(function(e){return e&&typeof e.n==="string"}).map(function(e){
@@ -5379,7 +5506,7 @@ create policy "own data" on public.user_data
           return{id:String(n.id||n.date||"").slice(0,40),date:num(+n.date,0,4102444800000,0),text:n.text.slice(0,300),kind:String(n.kind||"note").slice(0,30)}}):[],
         prefs:{avoidGroups:cleanZoneList(mp.avoidGroups,mp.avoid,COACH_ZONE_VALUES),
           focusGroups:cleanZoneList(mp.focusGroups,mp.focus,COACH_ZONE_VALUES),
-          sensitiveZones:cleanZoneList(mp.sensitiveZones,"",COACH_SENSITIVE_VALUES),
+          sensitiveZones:cleanSensitiveList(mp.sensitiveZones),
           avoid:"",focus:"",
           intensity:["light","normal","hard"].indexOf(mp.intensity)>=0?mp.intensity:"",
           duration:["short","normal"].indexOf(mp.duration)>=0?mp.duration:"",
