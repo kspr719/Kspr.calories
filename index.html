@@ -2809,7 +2809,7 @@ create policy "own data" on public.user_data
   /* ---------- Sauvegarde ---------- */
   function snapshot(){
     return JSON.stringify({
-      app: "suivi-calories", v: 9, jeune: (function(){try{return JSON.parse(localStorage.getItem("jeune.v1"))}catch(e){return null}})(), gymDraft: window.gymBackup&&window.gymBackup.draft ? window.gymBackup.draft() : null, runs: window.runsBackup ? window.runsBackup.get() : [], runGoal: window.runsBackup ? window.runsBackup.goal() : 0, gym: window.gymBackup ? window.gymBackup.get() : [], gymGoal: window.gymBackup ? window.gymBackup.goal() : 4, gymPrefs: window.gymBackup&&window.gymBackup.prefs ? window.gymBackup.prefs() : {}, saved: new Date().toISOString(),
+      app: "suivi-calories", v: 9, jeune: (function(){try{return JSON.parse(localStorage.getItem("jeune.v1"))}catch(e){return null}})(), gymDraft: window.gymBackup&&window.gymBackup.draft ? window.gymBackup.draft() : null, runs: window.runsBackup ? window.runsBackup.get() : [], runGoal: window.runsBackup ? window.runsBackup.goal() : 0, gym: window.gymBackup ? window.gymBackup.get() : [], gymGoal: window.gymBackup ? window.gymBackup.goal() : 4, gymPrefs: window.gymBackup&&window.gymBackup.prefs ? window.gymBackup.prefs() : {}, gymCoach: window.gymBackup&&window.gymBackup.coach ? window.gymBackup.coach() : null, saved: new Date().toISOString(),
       days: state.days, goal: state.goal, tdee: state.tdee, profile: state.profile,
       skipped: state.skipped, weights: state.weights, foods: state.foods,
       meals: state.meals, water: state.water, done: state.done, targetWeight: state.targetWeight, proteinGoal: state.proteinGoal, carbGoal: state.carbGoal, fatGoal: state.fatGoal, waterGoal: state.waterGoal
@@ -2913,6 +2913,8 @@ create policy "own data" on public.user_data
       if (!o) { $("dataMsg").textContent = "Ce texte n'est pas une sauvegarde valide. Colle le texte copié avec « Copier mes données »."; return; }
       var raw = JSON.parse(txt); o.runs = Array.isArray(raw.runs) ? raw.runs : null; o.runGoal = Number(raw.runGoal) || 0;
       o.gym = Array.isArray(raw.gym) ? raw.gym : null; o.gymGoal = Number(raw.gymGoal) || 4;
+      o.gymPrefs = raw.gymPrefs && typeof raw.gymPrefs === "object" ? raw.gymPrefs : null;
+      o.gymCoach = raw.gymCoach && typeof raw.gymCoach === "object" ? raw.gymCoach : null;
       o.gymDraft = raw.gymDraft && Array.isArray(raw.gymDraft.ex) ? raw.gymDraft : null;
       o.jeune = raw.jeune && typeof raw.jeune === "object" && typeof raw.jeune.start === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(raw.jeune.start) ? {on:!!raw.jeune.on,h:(raw.jeune.h>=8&&raw.jeune.h<=23?raw.jeune.h:12),start:raw.jeune.start,notif:!!raw.jeune.notif} : null;
       restoreReady = o;
@@ -2922,7 +2924,7 @@ create policy "own data" on public.user_data
     }
     var r = restoreReady;
     if (r.runs && window.runsBackup) window.runsBackup.set(r.runs, r.runGoal);
-    if (r.gym && window.gymBackup) window.gymBackup.set(r.gym, r.gymGoal, r.gymDraft, r.gymPrefs);
+    if (r.gym && window.gymBackup) window.gymBackup.set(r.gym, r.gymGoal, r.gymDraft, r.gymPrefs, r.gymCoach);
     if (r.jeune) { try { localStorage.setItem("jeune.v1", JSON.stringify(r.jeune)); } catch(e){} }
     state.days = r.days; state.weights = r.weights; state.foods = r.foods;
     state.goal = r.goal; state.tdee = r.tdee; state.profile = r.profile; state.skipped = r.skipped;
@@ -3041,6 +3043,23 @@ create policy "own data" on public.user_data
 #gym .setrow.done .checkbtn{background:linear-gradient(180deg,var(--accent-a),var(--accent-b));color:#fff;border-color:transparent}
 #gym .livegrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 #gym .livegrid .mini{text-align:center}
+#gym .coachcard{background:linear-gradient(160deg,#211A38,#0D0A1A);border:1px solid #3B2A66;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:14px}
+#gym .coachhead{display:flex;justify-content:space-between;align-items:center;gap:16px}
+#gym .coachhead h2{margin:0}
+#gym .switch{position:relative;flex:0 0 auto;width:64px;height:38px}
+#gym .switch input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+#gym .switch i{position:absolute;inset:0;border-radius:999px;background:var(--field);border:1px solid var(--line);transition:.2s;pointer-events:none}
+#gym .switch i:after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#9A92B3;transition:.2s}
+#gym .switch input:checked+i{background:linear-gradient(90deg,var(--accent-a),var(--accent-b))}
+#gym .switch input:checked+i:after{left:30px;background:#fff}
+#gym .coachgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#gym .coachday{background:rgba(255,255,255,.04);border:1px solid var(--hair);border-radius:18px;padding:14px}
+#gym .coachday.today{border-color:#7C3AED;box-shadow:0 0 0 1px #7C3AED inset}
+#gym .coachday ul{margin:10px 0 0;padding-left:18px;color:var(--muted)}
+#gym .coachday li{margin:6px 0}
+#gym .coachform{display:flex;flex-direction:column;gap:14px}
+#gym .coachmsg{background:rgba(139,92,246,.12);border:1px solid #3B2A66;border-radius:16px;padding:14px}
+@media(max-width:520px){#gym .coachgrid{grid-template-columns:1fr}}
 #gymSummary{background:linear-gradient(160deg,#211A38,#0D0A1A);border:1px solid #3B2A66;border-radius:20px;padding:18px}
 @media(max-width:420px){#gym .steppers{grid-template-columns:1fr}#gym .setrow{grid-template-columns:52px 1fr 1fr 52px}}
 </style>
@@ -3052,6 +3071,49 @@ create policy "own data" on public.user_data
       <div class="mini"><span class="cap">Volume cette semaine</span><div class="mval"><span id="gymVol">0</span><small>kg soulevés</small></div><p class="mnote">Séries × répétitions × charge</p></div>
     </div>
     <label class="field"><span class="cap">Objectif de séances par semaine</span><input id="gymGoal" inputmode="numeric" placeholder="ex. 4"></label>
+  </section>
+
+
+  <section class="sec coachcard" aria-label="Coach privé">
+    <div class="coachhead">
+      <div><h2>Coach privé</h2><p class="note" id="coachState">Désactivé : l'onglet Muscu reste comme d'habitude.</p></div>
+      <label class="switch"><input type="checkbox" id="coachToggle" aria-label="Activer le Coach privé"><i></i></label>
+    </div>
+    <div id="coachBody" hidden>
+      <form class="coachform" id="coachForm">
+        <p class="note" id="coachProfile"></p>
+        <label class="field"><span class="cap">Ton prénom (optionnel)</span><input id="coachName" autocomplete="given-name" placeholder="ex. Jay"></label>
+        <label class="field"><span class="cap">Objectif principal</span><select id="coachGoal">
+          <option value="perte">Perdre du poids</option><option value="muscle">Prendre du muscle</option>
+          <option value="recomp">Recomposition (perdre du gras, garder le muscle)</option>
+          <option value="force">Force</option><option value="endurance">Endurance</option></select></label>
+        <label class="field"><span class="cap">Niveau</span><select id="coachLevel">
+          <option value="debutant">Débutant</option><option value="intermediaire">Intermédiaire</option><option value="avance">Avancé</option></select></label>
+        <label class="field"><span class="cap">Jours d'entraînement par semaine</span><select id="coachDays">
+          <option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+        <label class="field"><span class="cap">Matériel disponible</span><select id="coachEquip">
+          <option value="salle">Salle complète</option><option value="halteres">Haltères à la maison</option><option value="corps">Poids du corps</option></select></label>
+        <label class="field"><span class="cap">Groupe à privilégier (optionnel)</span><select id="coachFocus"><option value="">Aucun en particulier</option></select></label>
+        <label class="field"><span class="cap">Groupe à éviter (optionnel)</span><select id="coachAvoid"><option value="">Aucun</option></select></label>
+        <label class="field"><span class="cap">Blessures ou limitations (optionnel)</span><input id="coachLimits" placeholder="ex. épaule droite sensible"></label>
+        <button type="submit" class="primary" id="coachGenerate">Créer mon programme</button>
+      </form>
+      <div id="coachPlan" hidden>
+        <div class="coachmsg" id="coachMessage"></div>
+        <p class="note" id="coachWeek"></p>
+        <h3 id="coachTodayTitle">Séance du jour</h3>
+        <div id="coachToday"></div>
+        <div class="btnrow">
+          <button type="button" class="primary" id="coachStart">Démarrer la séance du coach</button>
+          <button type="button" class="ghost" id="coachEdit">Modifier mes réponses</button>
+        </div>
+        <h3>Ton programme de la semaine</h3>
+        <div class="coachgrid" id="coachProgram"></div>
+        <h3>Conseils de ton coach</h3>
+        <div id="coachAdvice"></div>
+        <p class="note">Le Coach privé donne des conseils généraux d'entraînement, ce n'est pas un avis médical. En cas de douleur, arrête l'exercice et demande conseil à un professionnel de santé.</p>
+      </div>
+    </div>
   </section>
 
   <section class="sec" aria-label="Séances types">
@@ -3431,12 +3493,46 @@ create policy "own data" on public.user_data
     if(typeof e.equip==="string")o.equip=e.equip.slice(0,30);
     return o})}
   function cleanSessions(a){if(!Array.isArray(a))return[];return a.filter(function(s){return s&&Array.isArray(s.ex)&&isFinite(+s.d)}).slice(0,500).map(function(s){return{id:String(s.id||s.d),d:+s.d,name:String(s.name||"Séance").slice(0,60),duration:clamp(Math.round(+s.duration),0,86400,0),ex:cleanEx(s.ex)}})}
+
+  function cleanCoach(v){
+    var o={enabled:false,answers:null,program:[],adjustments:{},nextIndex:0,activeIndex:-1,lastMessage:"",generatedAt:0};
+    if(!v||typeof v!=="object"||Array.isArray(v))return o;
+    o.enabled=!!v.enabled;
+    if(v.answers&&typeof v.answers==="object"){
+      var a=v.answers;
+      o.answers={name:String(a.name||"").slice(0,30),
+        goal:["perte","muscle","recomp","force","endurance"].indexOf(a.goal)>=0?a.goal:"muscle",
+        level:["debutant","intermediaire","avance"].indexOf(a.level)>=0?a.level:"debutant",
+        days:clamp(Math.round(+a.days),2,6,3),
+        equip:["salle","halteres","corps"].indexOf(a.equip)>=0?a.equip:"salle",
+        focus:String(a.focus||"").slice(0,30),avoid:String(a.avoid||"").slice(0,30),
+        limits:String(a.limits||"").slice(0,160)};
+    }
+    if(Array.isArray(v.program))o.program=v.program.slice(0,6).filter(function(d){return d&&Array.isArray(d.ex)}).map(function(d){
+      return{name:String(d.name||"Séance").slice(0,60),focus:String(d.focus||"").slice(0,80),
+        ex:d.ex.slice(0,12).filter(function(e){return e&&typeof e.n==="string"}).map(function(e){
+          return{n:e.n.slice(0,50),group:String(e.group||"").slice(0,30),equip:String(e.equip||"").slice(0,30),
+            sets:clamp(Math.round(+e.sets),1,20,3),reps:clamp(Math.round(+e.reps),1,3600,10),
+            rest:clamp(Math.round(+e.rest),0,900,90),unit:e.unit==="s"?"s":"reps",
+            load:clamp(Math.round(+e.load*10)/10,0,1000,0),cue:String(e.cue||"").slice(0,160)};
+        })};
+    });
+    if(v.adjustments&&typeof v.adjustments==="object"&&!Array.isArray(v.adjustments))
+      Object.keys(v.adjustments).slice(0,100).forEach(function(k){var x=v.adjustments[k];if(x&&typeof x==="object")
+        o.adjustments[String(k).slice(0,60).toLowerCase()]={load:clamp(Math.round(+x.load*10)/10,0,1000,0),
+          reps:clamp(Math.round(+x.reps),-5,10,0),note:String(x.note||"").slice(0,160),date:clamp(+x.date,0,4102444800000,0)}});
+    o.nextIndex=clamp(Math.round(+v.nextIndex),0,5,0);
+    o.activeIndex=clamp(Math.round(+v.activeIndex),-1,5,-1);
+    o.lastMessage=String(v.lastMessage||"").slice(0,400);
+    o.generatedAt=clamp(+v.generatedAt,0,4102444800000,0);
+    return o;
+  }
   var data={sessions:[],draft:{name:"Push",startedAt:0,ex:[]},goal:4,prefs:{},sound:false};
   try{var raw=JSON.parse(localStorage.getItem(KEY));if(raw&&Array.isArray(raw.sessions))data=raw}catch(e){}
   data.sessions=cleanSessions(data.sessions);
   if(!data.draft||!Array.isArray(data.draft.ex))data.draft={name:"Push",startedAt:0,ex:[]};
   data.draft={name:String(data.draft.name||"Séance").slice(0,60),startedAt:clamp(+data.draft.startedAt,0,4102444800000,0),ex:cleanEx(data.draft.ex)};
-  data.prefs=cleanPrefs(data.prefs);data.sound=!!data.sound;
+  data.prefs=cleanPrefs(data.prefs);data.sound=!!data.sound;data.coach=cleanCoach(data.coach);
   if(!(data.goal>=1&&data.goal<=14))data.goal=4;
   /* Anciennes séances en cours : séries déjà notées = faites */
   data.draft.ex.forEach(function(e){if(!e.plan)e.sets.forEach(function(s){if(s.w>0||s.r>0)s.done=true})});
@@ -3705,15 +3801,18 @@ create policy "own data" on public.user_data
       var nowMax=Math.max.apply(null,e.sets.map(function(s){return s.w}));
       if(nowMax>prevMax&&prevMax>0)beaten.push(e.n+" : "+kg(nowMax)+" kg");
     });
+    var plannedDraft=data.draft.ex.slice();
     data.sessions.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:Date.now(),name:data.draft.name||"Séance",duration:duration,ex:ex});
     var name=data.draft.name;
     data.draft={name:name,startedAt:0,ex:[]};
-    save();stopTimer();drawAll();
+    var coachMsg=coachAfterSession(plannedDraft,ex);
+    save();stopTimer();drawAll();drawCoach();
     var sum=$("gymSummary");sum.hidden=false;
     sum.innerHTML="<h3 style=\"margin:0 0 8px\">Séance "+esc(name)+" terminée, bravo !</h3>"
       +"<p class=\"note\">"+ex.length+" exercice"+(ex.length>1?"s":"")+" · "+sets+" série"+(sets>1?"s":"")
       +" · volume "+nf(vol(ex))+" kg"+(duration?" · durée "+fmtDur(duration):"")+"</p>"
-      +(beaten.length?"<p class=\"note\" style=\"color:var(--accent);margin-top:8px\">Nouveau record : "+esc(beaten.join(" · "))+"</p>":"");
+      +(beaten.length?"<p class=\"note\" style=\"color:var(--accent);margin-top:8px\">Nouveau record : "+esc(beaten.join(" · "))+"</p>":"")
+      +(coachMsg?"<p class=\"note\" style=\"margin-top:8px\"><strong>Coach privé :</strong> "+esc(coachMsg)+"</p>":"");
     sum.scrollIntoView({behavior:"smooth"});
   };
   $("gymClear").onclick=function(){data.draft.ex=[];data.draft.startedAt=0;$("gymMsg").textContent="";save();drawDraft()};
@@ -3766,16 +3865,286 @@ create policy "own data" on public.user_data
     draft:function(){return data.draft},
     goal:function(){return data.goal},
     prefs:function(){return data.prefs},
+    coach:function(){return data.coach},
     weekCount:function(){var m=monday();return data.sessions.filter(function(s){return s.d>=m}).length},
-    set:function(sessions,goal,draft,prefs){
+    set:function(sessions,goal,draft,prefs,coach){
       if(Array.isArray(sessions))data.sessions=cleanSessions(sessions);
       if(draft&&Array.isArray(draft.ex))data.draft={name:String(draft.name||"Séance").slice(0,60),startedAt:clamp(+draft.startedAt,0,4102444800000,0),ex:cleanEx(draft.ex)};
       if(prefs)data.prefs=cleanPrefs(prefs);
+      if(coach)data.coach=cleanCoach(coach);
       if(goal>=1&&goal<=14)data.goal=goal;
-      save();drawAll();
+      save();drawAll();drawCoach();
     }
   };
-  drawPrograms();drawGroups();drawAll();
+
+  /* ---------- Coach privé ---------- */
+  var COACH_GOALS={perte:"perdre du poids",muscle:"prendre du muscle",recomp:"recomposition",force:"force",endurance:"endurance"};
+  var COACH_CUES={"Pectoraux":"Omoplates serrées, descente contrôlée, pousse en soufflant.",
+    "Dos":"Poitrine fière, tire avec les coudes, dos neutre.",
+    "Épaules":"Abdos gainés, ne cambre pas, monte sans à-coup.",
+    "Biceps":"Coudes fixes près du corps, descente lente.",
+    "Triceps":"Coudes serrés, extension complète sans verrouiller fort.",
+    "Jambes":"Pieds ancrés, genoux dans l'axe, pousse dans les talons.",
+    "Fessiers":"Bassin neutre, serre les fessiers en haut 1 seconde.",
+    "Mollets":"Amplitude complète, pause en bas, montée lente.",
+    "Abdos":"Expire fort, bassin légèrement rentré, pas de douleur au dos.",
+    "Cardio / Full body":"Rythme régulier, respiration contrôlée, technique propre."};
+  function coachProfile(){
+    var out={weight:0,target:0,goalKcal:0,tdee:0,protein:0,profile:null};
+    try{
+      var v=JSON.parse(localStorage.getItem("suivi-calories-v1"))||{};
+      out.profile=v.profile||null;out.target=+v.targetWeight||0;out.goalKcal=+v.goal||0;out.tdee=+v.tdee||0;out.protein=+v.proteinGoal||0;
+      var w=v.weights||{},ks=Object.keys(w).sort();
+      out.weight=ks.length?+w[ks[ks.length-1]]:0;
+      if(!(out.weight>25&&out.weight<300))out.weight=out.profile?+out.profile.weight||0:0;
+    }catch(e){}
+    return out;
+  }
+  function coachAllowed(lib,equip){
+    if(equip==="salle")return true;
+    if(equip==="halteres")return lib[2]==="Haltères"||lib[2]==="Poids du corps";
+    return lib[2]==="Poids du corps";
+  }
+  function coachScheme(answers,lib){
+    var unit=lib[6]==="s"?"s":"reps",sets=lib[3],reps=lib[4],rest=lib[5];
+    if(answers.level==="debutant")sets=Math.max(2,sets-1);
+    if(answers.level==="avance"&&lib[1]!=="Abdos")sets=Math.min(5,sets+1);
+    if(unit==="reps"){
+      if(answers.goal==="perte"||answers.goal==="endurance"){reps=Math.max(reps,15);rest=Math.min(rest,45)}
+      else if(answers.goal==="muscle"){reps=reps>=15?12:Math.max(8,Math.min(12,reps));rest=lib[3]>=4?90:60}
+      else if(answers.goal==="recomp"){reps=Math.max(10,Math.min(15,reps));rest=Math.min(rest,60)}
+      else if(answers.goal==="force"){
+        if(["Squat","Soulevé de terre","Développé couché","Tractions","Développé militaire barre","Hip thrust","Soulevé de terre sumo"].indexOf(lib[0])>=0){sets=5;reps=5;rest=180}
+        else{reps=Math.max(6,Math.min(10,reps));rest=Math.max(rest,90)}
+      }
+    }else if(answers.goal==="perte"||answers.goal==="endurance"){rest=Math.min(rest,30)}
+    return{sets:sets,reps:reps,rest:rest,unit:unit};
+  }
+  function coachLoad(lib,answers){
+    if(lib[2]==="Poids du corps")return 0;
+    var adj=data.coach.adjustments[lib[0].toLowerCase()];
+    if(adj&&adj.load>0)return adj.load;
+    var last=lastPerf(lib[0]);
+    if(last&&last.sets.length){
+      var mx=Math.max.apply(null,last.sets.map(function(x){return +x.w||0}));
+      if(mx>0)return Math.round(mx*0.9*2)/2;
+    }
+    var bw=coachProfile().weight;if(!bw)return 0;
+    var f={"Squat":.5,"Soulevé de terre":.6,"Développé couché":.4,"Rowing barre":.35,"Hip thrust":.5,
+      "Presse à cuisses":1,"Soulevé de terre roumain":.4,"Développé militaire barre":.25,"Soulevé de terre sumo":.55}[lib[0]];
+    if(f)return Math.round(bw*f*(answers.level==="debutant"?.7:answers.level==="avance"?1.15:1)/2.5)*2.5;
+    if(lib[2]==="Haltères")return answers.level==="debutant"?5:answers.level==="avance"?12.5:8;
+    return answers.level==="debutant"?10:20;
+  }
+  function coachPick(candidates,answers,used){
+    for(var i=0;i<candidates.length;i++){
+      var lib=libFind(candidates[i]);if(!lib)continue;
+      if(used[lib[0].toLowerCase()])continue;
+      if(!coachAllowed(lib,answers.equip))continue;
+      if(answers.avoid&&lib[1]===answers.avoid)continue;
+      used[lib[0].toLowerCase()]=1;
+      var sc=coachScheme(answers,lib);
+      var adj=data.coach.adjustments[lib[0].toLowerCase()];
+      return{n:lib[0],group:lib[1],equip:lib[2],sets:sc.sets,
+        reps:clamp(sc.reps+(adj?adj.reps:0),1,3600,sc.reps),rest:sc.rest,unit:sc.unit,
+        load:coachLoad(lib,answers),cue:COACH_CUES[lib[1]]||"Technique propre, respiration contrôlée."};
+    }
+    return null;
+  }
+  function coachDay(name,focus,slots,answers){
+    var used={},ex=[];
+    slots.forEach(function(c){var e=coachPick(c,answers,used);if(e)ex.push(e)});
+    if(answers.focus&&answers.focus!==answers.avoid){
+      var extra=LIB.filter(function(l){return l[1]===answers.focus}).map(function(l){return l[0]});
+      var e2=coachPick(extra,answers,used);if(e2&&ex.length<8)ex.push(e2);
+    }
+    if(answers.goal==="perte"||answers.goal==="endurance"){
+      var fin=coachPick(["Burpees","Mountain climbers","Corde à sauter","Battle ropes","Kettlebell swing"],answers,used);
+      if(fin){fin.sets=3;fin.cue="Finisher : rythme soutenu mais propre, récupère entre les séries.";ex.push(fin)}
+    }
+    return{name:name,focus:focus,ex:ex};
+  }
+  function coachGenerate(answers){
+    var P={
+      push:[["Développé couché","Pompes"],["Développé incliné haltères","Pompes"],["Développé épaules haltères","Pompes diamant"],["Élévations latérales","Pompes"],["Dips","Pompes diamant"],["Extension triceps poulie","Extension haltère au-dessus de la tête","Pompes diamant"]],
+      pull:[["Tractions","Tirage vertical","Rowing haltère"],["Rowing barre","Rowing haltère"],["Tirage vertical","Tractions","Rowing haltère"],["Pull-over poulie","Oiseau haltères"],["Curl biceps barre","Curl haltères"],["Curl marteau","Curl haltères"]],
+      legs:[["Squat","Goblet squat","Fentes haltères"],["Presse à cuisses","Fentes haltères","Step-up haltères"],["Soulevé de terre roumain","Hip thrust","Pont fessier"],["Leg extension","Squat bulgare","Fentes haltères"],["Leg curl","Pont fessier"],["Mollets debout","Mollets haltères debout"]],
+      full:[["Squat","Goblet squat","Fentes haltères"],["Développé couché","Pompes"],["Rowing barre","Rowing haltère","Tractions"],["Développé épaules haltères","Pompes diamant"],["Hip thrust","Pont fessier"],["Gainage"]],
+      upper:[["Développé couché","Pompes"],["Tractions","Tirage vertical","Rowing haltère"],["Développé épaules haltères","Pompes diamant"],["Rowing haltère","Rowing barre"],["Curl haltères"],["Extension triceps poulie","Pompes diamant"]],
+      lower:[["Hip thrust","Pont fessier"],["Squat","Goblet squat","Presse à cuisses"],["Fentes haltères","Step-up haltères"],["Soulevé de terre roumain","Pont fessier"],["Abduction machine","Pont fessier"],["Mollets assis","Mollets haltères debout"]]
+    };
+    var splits={
+      2:[["Full body A","Tout le corps",P.full],["Full body B","Tout le corps",P.full]],
+      3:[["Full body A","Tout le corps",P.full],["Full body B","Tout le corps, accent jambes",P.full],["Full body C","Tout le corps, accent haut",P.full]],
+      4:[["Haut du corps A","Pecs, dos, épaules, bras",P.upper],["Bas du corps A","Jambes et fessiers",P.lower],["Haut du corps B","Pecs, dos, épaules, bras",P.upper],["Bas du corps B","Jambes et fessiers",P.lower]],
+      5:[["Push","Pecs, épaules, triceps",P.push],["Pull","Dos, biceps",P.pull],["Legs","Jambes, fessiers, mollets",P.legs],["Haut du corps","Pecs, dos, bras",P.upper],["Bas du corps","Jambes et fessiers",P.lower]],
+      6:[["Push A","Pecs, épaules, triceps",P.push],["Pull A","Dos, biceps",P.pull],["Legs A","Jambes, fessiers, mollets",P.legs],["Push B","Pecs, épaules, triceps",P.push],["Pull B","Dos, biceps",P.pull],["Legs B","Jambes, fessiers, mollets",P.legs]]
+    };
+    return splits[answers.days].map(function(d){return coachDay(d[0],d[1],d[2],answers)});
+  }
+  function coachLoadText(e){
+    if(e.equip==="Poids du corps")return "poids du corps";
+    if(e.load>0)return "charge suggérée "+kg(e.load)+" kg"+(e.equip==="Haltères"?" par haltère":"");
+    return "charge légère pour commencer";
+  }
+  function coachExLine(e){
+    return e.n+" : "+e.sets+" × "+e.reps+(e.unit==="s"?" s":" rép.")+", repos "+fmtRest(e.rest)+", "+coachLoadText(e);
+  }
+  function drawCoach(){
+    var c=data.coach;
+    $("coachToggle").checked=c.enabled;
+    $("coachBody").hidden=!c.enabled;
+    $("coachState").textContent=c.enabled
+      ?"Activé : ton programme est adapté à ton poids, ton objectif et ton matériel."
+      :"Désactivé : l'onglet Muscu reste comme d'habitude.";
+    if(!c.enabled)return;
+    var pr=coachProfile(),a=c.answers;
+    var bits=[];
+    if(pr.weight)bits.push("poids actuel "+kg(pr.weight)+" kg");
+    if(pr.target)bits.push("poids visé "+kg(pr.target)+" kg");
+    if(pr.profile&&pr.profile.height)bits.push("taille "+Math.round(pr.profile.height)+" cm");
+    if(pr.profile&&pr.profile.age)bits.push(Math.round(pr.profile.age)+" ans");
+    if(pr.goalKcal)bits.push("objectif "+nf(pr.goalKcal)+" kcal/jour");
+    $("coachProfile").textContent=bits.length?"D'après ton profil : "+bits.join(" · ")+".":"Complète ton profil dans Suivi pour un programme encore plus adapté.";
+    ["coachFocus","coachAvoid"].forEach(function(id){
+      var sel=$(id);if(sel.options.length>1)return;
+      GROUPS.slice(1).forEach(function(g){var o=document.createElement("option");o.value=g;o.textContent=g;sel.appendChild(o)});
+    });
+    var editing=!a||!c.program.length||drawCoach.editing;
+    $("coachForm").hidden=!editing;
+    $("coachPlan").hidden=editing;
+    if(editing){
+      if(a){
+        $("coachName").value=a.name;$("coachGoal").value=a.goal;$("coachLevel").value=a.level;
+        $("coachDays").value=String(a.days);$("coachEquip").value=a.equip;
+        $("coachFocus").value=a.focus;$("coachAvoid").value=a.avoid;$("coachLimits").value=a.limits;
+      }
+      $("coachGenerate").textContent=a?"Mettre à jour mon programme":"Créer mon programme";
+      return;
+    }
+    var doneWeek=data.sessions.filter(function(s){return s.d>=monday()}).length;
+    var idx=c.nextIndex%c.program.length,today=c.program[idx];
+    var next=c.program[(idx+1)%c.program.length];
+    $("coachMessage").textContent=c.lastMessage||("Salut"+(a.name?" "+a.name:"")+" ! Objectif : "+COACH_GOALS[a.goal]
+      +(pr.weight?", à "+kg(pr.weight)+" kg":"")+(pr.target?", direction "+kg(pr.target)+" kg":"")
+      +". Aujourd'hui : "+today.name+". Technique propre avant charge lourde.");
+    $("coachWeek").textContent="Semaine en cours : "+Math.min(doneWeek,a.days)+"/"+a.days+" séance"+(a.days>1?"s":"")
+      +" faite"+(doneWeek>1?"s":"")+" · prochaine séance après celle-ci : "+next.name+".";
+    $("coachTodayTitle").textContent="Séance du jour : "+today.name;
+    var box=$("coachToday");box.textContent="";
+    var card=document.createElement("div");card.className="coachday today";
+    var h=document.createElement("strong");h.textContent=today.focus;card.appendChild(h);
+    var ul=document.createElement("ul");
+    today.ex.forEach(function(e){
+      var li=document.createElement("li");
+      li.textContent=coachExLine(e)+" — "+e.cue;
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);box.appendChild(card);
+    var prog=$("coachProgram");prog.textContent="";
+    c.program.forEach(function(d,i){
+      var div=document.createElement("div");div.className="coachday"+(i===idx?" today":"");
+      var t=document.createElement("strong");t.textContent="Jour "+(i+1)+" · "+d.name+(i===idx?" (aujourd'hui)":"");div.appendChild(t);
+      var sm=document.createElement("small");sm.textContent=d.focus;div.appendChild(sm);
+      var u=document.createElement("ul");
+      d.ex.forEach(function(e){var li=document.createElement("li");li.textContent=coachExLine(e);u.appendChild(li)});
+      div.appendChild(u);prog.appendChild(div);
+    });
+    var adv=[];
+    if(pr.weight){
+      var per=a.goal==="perte"||a.goal==="recomp"?2:a.goal==="muscle"||a.goal==="force"?1.8:1.6;
+      adv.push("Protéines : vise environ "+Math.round(pr.weight*per)+" g par jour ("+String(per).replace(".",",")+" g/kg) pour soutenir ton objectif.");
+    }
+    if(pr.tdee&&pr.goalKcal){
+      var diff=Math.round(pr.tdee-pr.goalKcal);
+      if(diff>50)adv.push("Nutrition : ton objectif calorique crée un déficit estimé de "+nf(diff)+" kcal/jour, cohérent avec une perte progressive. Garde des charges que tu maîtrises.");
+      else if(diff<-50)adv.push("Nutrition : ton objectif calorique est en surplus estimé de "+nf(-diff)+" kcal/jour, utile pour construire du muscle.");
+      else adv.push("Nutrition : ton objectif calorique est proche de ta dépense estimée, bien pour la recomposition et la performance.");
+    }
+    adv.push("Récupération : 7 à 9 h de sommeil et de l'eau tout au long de la journée, surtout les jours de séance.");
+    adv.push("Progression : quand toutes les séries passent proprement, le coach ajoute un peu de charge ou une répétition la fois suivante.");
+    if(a.limits)adv.push("Prudence, tu m'as signalé : « "+a.limits+" ». Évite tout exercice qui réveille une douleur et adapte les charges.");
+    var ab=$("coachAdvice");ab.textContent="";
+    adv.forEach(function(t){var p=document.createElement("p");p.className="note";p.textContent=t;ab.appendChild(p)});
+  }
+  $("coachToggle").onchange=function(){
+    data.coach.enabled=this.checked;
+    if(this.checked&&data.coach.answers&&data.coach.program.length)drawCoach.editing=false;
+    save();drawCoach();
+    if(this.checked)$("coachBody").scrollIntoView({behavior:"smooth"});
+  };
+  $("coachForm").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var answers={name:$("coachName").value.trim().slice(0,30),goal:$("coachGoal").value,level:$("coachLevel").value,
+      days:clamp(parseInt($("coachDays").value,10),2,6,3),equip:$("coachEquip").value,
+      focus:$("coachFocus").value,avoid:$("coachAvoid").value,limits:$("coachLimits").value.trim().slice(0,160)};
+    data.coach.answers=answers;
+    data.coach.program=coachGenerate(answers);
+    data.coach.nextIndex=0;data.coach.activeIndex=-1;data.coach.generatedAt=Date.now();
+    data.coach.lastMessage="";
+    data.goal=answers.days;
+    drawCoach.editing=false;save();drawStats();drawCoach();
+    $("gymMsg").textContent="Programme du coach créé : "+answers.days+" séances par semaine, objectif "+COACH_GOALS[answers.goal]+".";
+  });
+  $("coachEdit").onclick=function(){drawCoach.editing=true;drawCoach()};
+  var armedCoach=false;
+  $("coachStart").onclick=function(){
+    var c=data.coach;if(!c.program.length)return;
+    var idx=c.nextIndex%c.program.length,day=c.program[idx];
+    if(data.draft.ex.length&&armedCoach!==idx){
+      armedCoach=idx;
+      $("gymMsg").textContent="Tu as déjà une séance en cours. Retouche « Démarrer la séance du coach » pour la remplacer.";
+      return;
+    }
+    armedCoach=false;c.activeIndex=idx;
+    data.draft={name:"Coach · "+day.name,startedAt:Date.now(),ex:day.ex.map(function(e){
+      var sets=[];for(var i=0;i<e.sets;i++)sets.push({w:e.load,r:e.reps,done:false});
+      return{n:e.n,group:e.group,equip:e.equip,plan:{sets:e.sets,reps:e.reps,rest:e.rest,unit:e.unit},sets:sets};
+    })};
+    $("gymSummary").hidden=true;
+    $("gymMsg").textContent="Séance du coach chargée : "+day.name+". Valide chaque série, le repos démarre tout seul.";
+    save();drawDraft();
+    document.querySelector("#gym .sec[aria-label='Séance en cours']").scrollIntoView({behavior:"smooth"});
+  };
+  function coachAfterSession(planned,doneEx){
+    var c=data.coach;
+    if(!c.enabled||c.activeIndex<0||!c.program.length)return "";
+    var day=c.program[c.activeIndex%c.program.length];
+    var plannedSets=planned.reduce(function(a,e){return a+e.sets.length},0);
+    var doneSets=doneEx.reduce(function(a,e){return a+e.sets.length},0);
+    var ups=[],holds=[];
+    day.ex.forEach(function(pe){
+      var done=null;doneEx.forEach(function(e){if(e.n.toLowerCase()===pe.n.toLowerCase())done=e});
+      var key=pe.n.toLowerCase();
+      if(done&&done.sets.length>=pe.sets){
+        if(pe.equip==="Poids du corps"){
+          var cur=c.adjustments[key]||{load:0,reps:0};
+          c.adjustments[key]={load:0,reps:clamp(cur.reps+1,-5,10,0),note:"Tout validé : +1 répétition",date:Date.now()};
+          ups.push(pe.n+" +1 rép.");
+        }else if(pe.load>0){
+          var nl=Math.round((pe.load+2.5)*10)/10;
+          c.adjustments[key]={load:nl,reps:0,note:"Tout validé : charge augmentée",date:Date.now()};
+          ups.push(pe.n+" → "+kg(nl)+" kg");
+        }
+      }else{
+        holds.push(pe.n);
+        if(pe.load>0)c.adjustments[key]={load:pe.load,reps:0,note:"Séries manquées : charge maintenue",date:Date.now()};
+      }
+    });
+    c.program.forEach(function(d){d.ex.forEach(function(e){var adj=c.adjustments[e.n.toLowerCase()];
+      if(adj){if(adj.load>0)e.load=adj.load;if(e.equip==="Poids du corps"&&adj.reps)e.reps=clamp(e.reps+1,1,3600,e.reps)}})});
+    c.nextIndex=(c.activeIndex+1)%c.program.length;
+    c.activeIndex=-1;
+    var pr=coachProfile(),a=c.answers||{};
+    var msg="Beau travail"+(a.name?" "+a.name:"")+" ! "+doneSets+"/"+plannedSets+" séries validées"
+      +(pr.weight?" à "+kg(pr.weight)+" kg":"")+", objectif "+(COACH_GOALS[a.goal]||"en cours")+". ";
+    if(ups.length)msg+="Progression la prochaine fois : "+ups.join(", ")+". ";
+    if(holds.length)msg+="On maintient les charges sur "+holds.join(", ")+" jusqu'à valider toutes les séries, c'est comme ça qu'on progresse sans se blesser. ";
+    msg+="Prochaine séance du coach : "+c.program[c.nextIndex].name+".";
+    c.lastMessage=msg;
+    return msg;
+  }
+  drawPrograms();drawGroups();drawAll();drawCoach();
 })();
 
 </script>
@@ -4046,6 +4415,36 @@ create policy "own data" on public.user_data
   function cleanPrefs(v){var o={};if(!v||typeof v!=="object"||Array.isArray(v))return o;Object.keys(v).slice(0,200).forEach(function(k){var c=cleanPlan(v[k]);if(c)o[String(k).slice(0,60).toLowerCase()]=c});return o}
   function cleanEx(a){if(!Array.isArray(a))return[];return a.filter(function(e){return e&&typeof e.n==="string"&&Array.isArray(e.sets)}).slice(0,50).map(function(e){var o={n:e.n.slice(0,50),sets:e.sets.filter(function(s){return s&&isFinite(+s.w)&&isFinite(+s.r)}).slice(0,50).map(function(s){return{w:num(Math.round(+s.w*10)/10,0,1000,0),r:num(Math.round(+s.r),0,3600,0),done:!!s.done}})};var pl=cleanPlan(e.plan);if(pl)o.plan=pl;if(typeof e.group==="string")o.group=e.group.slice(0,30);if(typeof e.equip==="string")o.equip=e.equip.slice(0,30);return o})}
   function cleanSessions(a){if(!Array.isArray(a))return[];return a.filter(function(s){return s&&Array.isArray(s.ex)&&isFinite(+s.d)}).slice(0,500).map(function(s){return{id:String(s.id||s.d),d:+s.d,name:String(s.name||"Séance").slice(0,60),duration:num(Math.round(+s.duration),0,86400,0),ex:cleanEx(s.ex)}})}
+
+  function cleanCoach(v){
+    var o={enabled:false,answers:null,program:[],adjustments:{},nextIndex:0,activeIndex:-1,lastMessage:"",generatedAt:0};
+    if(!v||typeof v!=="object"||Array.isArray(v))return o;
+    o.enabled=!!v.enabled;
+    if(v.answers&&typeof v.answers==="object"){var a=v.answers;
+      o.answers={name:String(a.name||"").slice(0,30),
+        goal:["perte","muscle","recomp","force","endurance"].indexOf(a.goal)>=0?a.goal:"muscle",
+        level:["debutant","intermediaire","avance"].indexOf(a.level)>=0?a.level:"debutant",
+        days:num(Math.round(+a.days),2,6,3),
+        equip:["salle","halteres","corps"].indexOf(a.equip)>=0?a.equip:"salle",
+        focus:String(a.focus||"").slice(0,30),avoid:String(a.avoid||"").slice(0,30),
+        limits:String(a.limits||"").slice(0,160)};}
+    if(Array.isArray(v.program))o.program=v.program.slice(0,6).filter(function(d){return d&&Array.isArray(d.ex)}).map(function(d){
+      return{name:String(d.name||"Séance").slice(0,60),focus:String(d.focus||"").slice(0,80),
+        ex:d.ex.slice(0,12).filter(function(e){return e&&typeof e.n==="string"}).map(function(e){
+          return{n:e.n.slice(0,50),group:String(e.group||"").slice(0,30),equip:String(e.equip||"").slice(0,30),
+            sets:num(Math.round(+e.sets),1,20,3),reps:num(Math.round(+e.reps),1,3600,10),
+            rest:num(Math.round(+e.rest),0,900,90),unit:e.unit==="s"?"s":"reps",
+            load:num(Math.round(+e.load*10)/10,0,1000,0),cue:String(e.cue||"").slice(0,160)};})};});
+    if(v.adjustments&&typeof v.adjustments==="object"&&!Array.isArray(v.adjustments))
+      Object.keys(v.adjustments).slice(0,100).forEach(function(k){var x=v.adjustments[k];if(x&&typeof x==="object")
+        o.adjustments[String(k).slice(0,60).toLowerCase()]={load:num(Math.round(+x.load*10)/10,0,1000,0),
+          reps:num(Math.round(+x.reps),-5,10,0),note:String(x.note||"").slice(0,160),date:num(+x.date,0,4102444800000,0)}});
+    o.nextIndex=num(Math.round(+v.nextIndex),0,5,0);
+    o.activeIndex=num(Math.round(+v.activeIndex),-1,5,-1);
+    o.lastMessage=String(v.lastMessage||"").slice(0,400);
+    o.generatedAt=num(+v.generatedAt,0,4102444800000,0);
+    return o;
+  }
   function cleanKey(k,v){
     if(!v||typeof v!=="object"||Array.isArray(v))return null;
     if(k==="course.v1"){
@@ -4063,7 +4462,7 @@ create policy "own data" on public.user_data
     if(k==="muscu.v1"){
       return{sessions:cleanSessions(v.sessions),
         draft:(v.draft&&Array.isArray(v.draft.ex))?{name:String(v.draft.name||"Séance").slice(0,60),startedAt:num(+v.draft.startedAt,0,4102444800000,0),ex:cleanEx(v.draft.ex)}:{name:"Séance",startedAt:0,ex:[]},
-        prefs:cleanPrefs(v.prefs),sound:!!v.sound,
+        prefs:cleanPrefs(v.prefs),sound:!!v.sound,coach:cleanCoach(v.coach),
         goal:num(v.goal,1,14,4)};
     }
     /* suivi-calories-v1 : formes de base vérifiées, le reste est conservé tel quel */
