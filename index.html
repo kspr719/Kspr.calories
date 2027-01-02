@@ -3734,7 +3734,7 @@ create policy "own data" on public.user_data
   $("accSignup").onclick=function(){
     if(!client){msg("Les comptes ne sont pas encore activés.");return}
     var c=creds();if(!c)return;
-    client.auth.signUp(c).then(function(r){
+    c.options={emailRedirectTo:location.origin+location.pathname};client.auth.signUp(c).then(function(r){
       if(r.error){msg(r.error.message);return}
       if(r.data&&r.data.session)msg("Compte créé, bienvenue !");
       else msg("Compte créé. Vérifie ta boîte e-mail pour confirmer, puis connecte-toi.");
@@ -3752,7 +3752,7 @@ create policy "own data" on public.user_data
     if(!client){msg("Les comptes ne sont pas encore activés.");return}
     var email=$("accEmail").value.trim();
     if(!email){msg("Entre ton e-mail ci-dessus, puis touche à nouveau « Mot de passe oublié ».");return}
-    client.auth.resetPasswordForEmail(email).then(function(r){
+    client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}).then(function(r){
       msg(r.error?r.error.message:"E-mail de réinitialisation envoyé à "+email+".");
     });
   };
