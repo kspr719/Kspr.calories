@@ -716,8 +716,26 @@ body{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 #gymTimer .bar{background:rgba(0,0,0,.25)}
 #gymTimer .bar i{background:#fff}
 </style>
-<style>#accountBox .btnrow{gap:16px;margin-top:16px}#accountBox .btnrow button{flex:1;padding:16px 12px;min-height:56px;border-radius:16px;font-size:16px}#accountBox .linkbtn{margin-top:14px;padding:10px}</style></head>
-<body>
+<style>#accountBox .btnrow{gap:16px;margin-top:16px}#accountBox .btnrow button{flex:1;padding:16px 12px;min-height:56px;border-radius:16px;font-size:16px}#accountBox .linkbtn{margin-top:14px;padding:10px}</style><style>
+body.gate-locked{overflow:hidden}
+#gate{position:fixed;inset:0;z-index:9999;overflow-y:auto;background:radial-gradient(90% 420px at 50% 0%,rgba(124,58,237,.42),transparent 72%),radial-gradient(70% 320px at 50% 108%,rgba(109,40,217,.28),transparent 70%),#050308;padding:max(24px,env(safe-area-inset-top,0px)) 16px max(32px,env(safe-area-inset-bottom,0px));display:flex;align-items:flex-start;justify-content:center}
+#gate[hidden]{display:none!important}
+.gatecard{width:100%;max-width:30rem;margin:auto 0;display:flex;flex-direction:column;gap:16px;padding:28px 22px;border-radius:28px;background:rgba(19,17,28,.72);border:1px solid rgba(167,139,250,.35);box-shadow:0 30px 70px -24px rgba(109,40,217,.85),inset 0 1px 0 rgba(255,255,255,.09);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.gatehead{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+#gateLogo{width:96px;height:96px;border-radius:26px;box-shadow:0 18px 44px -12px rgba(124,58,237,.85);border:1px solid rgba(196,176,255,.45)}
+.gatehead h1{font:700 40px/1.1 var(--font-display);margin:6px 0 0;background:linear-gradient(180deg,#fff,#B79CFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gateslogan{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+#gate .btnrow{gap:16px;margin-top:16px}
+#gate .btnrow button{flex:1;padding:16px 12px;min-height:56px;border-radius:16px;font-size:16px}
+#gate .linkbtn{margin-top:14px;padding:10px;align-self:center}
+#gateAuth{display:flex;flex-direction:column;gap:14px}
+#gateLoading,#gateError{text-align:center;color:var(--muted);line-height:1.6}
+#gateError .primary{width:100%;padding:16px 12px;min-height:56px;border-radius:16px;font-size:16px}
+#gateProfile #setup{border-top:0;padding-top:0}
+#gate .msg{min-height:1.4em;text-align:center}
+</style>
+</head>
+<body class="gate-locked">
 <main class="wrap" id="app">
 
   <section id="setup" class="sec" aria-label="Ton profil">
@@ -929,6 +947,36 @@ body{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
   
   <p class="foot" id="footNote">Les calories des aliments sont des estimations.</p>
 </main>
+<div id="gate" role="dialog" aria-modal="true" aria-label="Venom Fit, connexion">
+  <div class="gatecard">
+    <div class="gatehead">
+      <img id="gateLogo" alt="Logo Venom Fit, le scorpion">
+      <h1>Venom Fit</h1>
+      <p class="gateslogan">Le dard du scorpion, la discipline du champion.<br>Connecte-toi pour retrouver tes données et continuer ta progression.</p>
+    </div>
+    <div id="gateLoading"><p>Chargement de ton compte…</p></div>
+    <div id="gateAuth" hidden>
+      <label class="field"><span class="cap">E-mail</span><input id="gateEmail" type="email" autocomplete="email" placeholder="ton@email.fr"></label>
+      <label class="field"><span class="cap">Mot de passe</span><input id="gatePass" type="password" autocomplete="current-password" placeholder="6 caractères minimum"></label>
+      <div class="btnrow">
+        <button type="button" class="primary" id="gateLogin">Se connecter</button>
+        <button type="button" class="ghost" id="gateSignup">Créer un compte</button>
+      </div>
+      <button type="button" class="linkbtn" id="gateReset">Mot de passe oublié</button>
+    </div>
+    <div id="gateProfile" hidden>
+      <p class="note" style="text-align:center">Bienvenue ! Encore une étape : ton profil, pour calculer ton objectif de calories.</p>
+      <div id="gateProfileSlot"></div>
+    </div>
+    <div id="gateRecovery" hidden><div id="gateRecoverySlot"></div></div>
+    <div id="gateError" hidden>
+      <p id="gateErrorMsg">Connexion impossible pour le moment.</p>
+      <button type="button" class="primary" id="gateRetry">Réessayer</button>
+    </div>
+    <p class="msg" id="gateMsg" role="alert"></p>
+    <button type="button" class="linkbtn" id="gateLogout" hidden>Se déconnecter</button>
+  </div>
+</div>
 
 <div class="scan" id="scan" role="dialog" aria-modal="true" aria-label="Scanner un produit" hidden>
   <div class="scanin">
@@ -3690,6 +3738,7 @@ create policy "own data" on public.user_data
   }catch(e){}
   var KEYS=["suivi-calories-v1","course.v1","jeune.v1","muscu.v1"];
   var client=null,user=null,knownHash="",pushedHash="",blockedSync=false,recovering=false;
+  var gateStep="loading",gateSyncedFor="",setupHome=null,recoveryHome=null;
   function msg(t){$("accMsg").textContent=t||""}
   function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -3798,12 +3847,79 @@ create policy "own data" on public.user_data
       });
   }
   function reloadSoon(t){syncState(t);setTimeout(function(){location.reload()},900)}
+
+  function profileExists(){
+    try{var v=JSON.parse(lsGet("suivi-calories-v1")||"null");
+      return !!(v&&v.profile&&+v.profile.weight>0&&+v.profile.height>0&&+v.profile.age>0);
+    }catch(e){return false}
+  }
+  function gateMsg(t){var e=$("gateMsg");if(e)e.textContent=t||""}
+  function moveSetup(inGate){
+    var s=$("setup");if(!s)return;
+    if(inGate){
+      if(!setupHome)setupHome={parent:s.parentNode,next:s.nextSibling};
+      $("gateProfileSlot").appendChild(s);
+      var sk=$("sSkip");if(sk)sk.hidden=true;
+    }else if(setupHome){
+      if(setupHome.next)setupHome.parent.insertBefore(s,setupHome.next);else setupHome.parent.appendChild(s);
+      var sk2=$("sSkip");if(sk2)sk2.hidden=false;
+    }
+  }
+  function moveRecovery(inGate){
+    var s=$("accRecovery");if(!s)return;
+    if(inGate){
+      if(!recoveryHome)recoveryHome={parent:s.parentNode,next:s.nextSibling};
+      $("gateRecoverySlot").appendChild(s);s.hidden=false;
+    }else if(recoveryHome){
+      if(recoveryHome.next)recoveryHome.parent.insertBefore(s,recoveryHome.next);else recoveryHome.parent.appendChild(s);
+    }
+  }
+  function gateShow(step){
+    gateStep=step;
+    var g=$("gate");if(!g)return;
+    g.hidden=false;
+    document.body.classList.add("gate-locked");
+    var app=$("app");if(app){try{app.inert=true}catch(e){}app.setAttribute("aria-hidden","true")}
+    $("gateLoading").hidden=step!=="loading";
+    $("gateAuth").hidden=step!=="auth";
+    $("gateProfile").hidden=step!=="profile";
+    $("gateRecovery").hidden=step!=="recovery";
+    $("gateError").hidden=step!=="error";
+    $("gateLogout").hidden=!(user&&(step==="profile"||step==="error"||step==="recovery"));
+    if(step==="profile")moveSetup(true);
+    window.scrollTo(0,0);
+  }
+  function gateUnlock(){
+    gateStep="unlocked";
+    moveSetup(false);moveRecovery(false);
+    var g=$("gate");if(g)g.hidden=true;
+    document.body.classList.remove("gate-locked");
+    var app=$("app");if(app){try{app.inert=false}catch(e){}app.removeAttribute("aria-hidden")}
+    gateMsg("");
+  }
+  function gateError(t){
+    $("gateErrorMsg").textContent=t;
+    gateShow("error");
+  }
+  function afterGateSync(status){
+    if(status==="reloading"){gateShow("loading");return}
+    if(status==="blocked"){gateError("Ce téléphone contient les données d'un autre compte : par sécurité, elles ne sont pas synchronisées avec ce compte. Déconnecte-toi, ou réessaie après avoir choisi de repartir de zéro.");return}
+    if(status==="error"){gateError("Impossible de joindre le serveur pour récupérer tes données. Vérifie ta connexion internet, puis réessaie. Tes données restent protégées.");return}
+    gateSyncedFor=user?user.id:"";
+    if(profileExists())gateUnlock();
+    else gateShow("profile");
+  }
+  function startGateSync(){
+    if(!user){gateShow("auth");return}
+    gateShow("loading");gateMsg("");
+    pullThenPush().then(afterGateSync).catch(function(){afterGateSync("error")});
+  }
   function pullThenPush(){
-    if(!client||!user)return;
+    if(!client||!user)return Promise.resolve("error");
     var uid=user.id;
-    client.from("user_data").select("data,updated_at").eq("user_id",uid).maybeSingle()
+    return client.from("user_data").select("data,updated_at").eq("user_id",uid).maybeSingle()
       .then(function(r){
-        if(r.error){syncState("Lecture du compte impossible : "+r.error.message);return}
+        if(r.error){syncState("Lecture du compte impossible : "+r.error.message);return "error"}
         var cloud=r.data&&r.data.data?cleanData(r.data.data):{};
         var cloudHas=hasData(cloud);
         var cloudTime=r.data&&r.data.updated_at?Date.parse(r.data.updated_at)||0:0;
@@ -3813,30 +3929,33 @@ create policy "own data" on public.user_data
           if(cloudHas){
             apply(cloud,true);setOwner(uid);setLocalUpdated(cloudTime||Date.now());pushedHash=hash(snapshot());
             reloadSoon("Données de ton compte récupérées. L'application va se recharger.");
+            return "reloading";
           }else if(localHas){
             if(window.confirm("Ce téléphone contient les données d'un autre compte. Pour protéger ce compte, elles ne seront pas envoyées ici. Repartir de zéro sur ce téléphone pour ce nouveau compte ?")){
               KEYS.forEach(lsDel);setOwner(uid);setLocalUpdated(Date.now());knownHash=hash(snapshot());
-              push().then(function(){reloadSoon("Nouveau compte prêt. L'application va se recharger.")});
+              return push().then(function(){reloadSoon("Nouveau compte prêt. L'application va se recharger.");return "reloading"});
             }else{
               blockedSync=true;
               syncState("Synchronisation en pause : les données de ce téléphone appartiennent à un autre compte et n'ont pas été envoyées.");
               msg("Tes données locales sont intactes, mais elles ne seront pas synchronisées avec ce compte.");
+              return "blocked";
             }
-          }else{setOwner(uid);push()}
-          return;
+          }else{setOwner(uid);return push().then(function(ok){return ok?"ok":"error"})}
+          return "ok";
         }
         setOwner(uid);
         if(cloudHas){
           if(localHas&&localUpdated()>cloudTime+1000){
-            push().then(function(ok){if(ok)syncState("Tes données de ce téléphone, plus récentes, ont été sauvegardées en ligne.")});
+            return push().then(function(ok){if(ok)syncState("Tes données de ce téléphone, plus récentes, ont été sauvegardées en ligne.");return ok?"ok":"error"});
           }else{
             var before=hash(local);
             apply(cloud,true);setLocalUpdated(cloudTime||Date.now());pushedHash=hash(snapshot());
-            if(hash(snapshot())!==before)reloadSoon("Données du compte récupérées. L'application va se recharger.");
-            else syncState("Données à jour.");
+            if(hash(snapshot())!==before){reloadSoon("Données du compte récupérées. L'application va se recharger.");return "reloading"}
+            syncState("Données à jour.");
+            return "ok";
           }
         }else{
-          push().then(function(ok){if(ok)syncState("Compte prêt : tes données de ce téléphone sont sauvegardées en ligne.")});
+          return push().then(function(ok){if(ok)syncState("Compte prêt : tes données de ce téléphone sont sauvegardées en ligne.");return ok?"ok":"error"});
         }
       });
   }
@@ -3847,26 +3966,34 @@ create policy "own data" on public.user_data
   }
   function showRecovery(){
     recovering=true;draw();
+    moveRecovery(true);
+    gateShow("recovery");
     var el=$("accNewPass");if(el)try{el.focus()}catch(e){}
-    var box=$("accountBox");if(box)try{box.scrollIntoView({block:"center"})}catch(e){}
   }
   function init(){
     knownHash=hash(snapshot());pushedHash=knownHash;
     autoBackup();drawAuto();
+    try{var ic=document.querySelector('link[rel="apple-touch-icon"]');if(ic)$("gateLogo").src=ic.href}catch(e){}
+    gateShow("loading");
     if(/type=recovery/.test(location.hash)||/type=recovery/.test(location.search))recovering=true;
-    if(!configured()){draw();return}
+    if(!configured()){draw();gateError("Les comptes ne sont pas encore activés par le propriétaire de l'application. Réessaie dans un moment.");return}
     client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
     client.auth.getSession().then(function(r){
       user=r.data&&r.data.session?r.data.session.user:null;
-      if(recovering&&user)showRecovery();else draw();
-      if(user&&!recovering)pullThenPush();
+      draw();
+      if(recovering&&user)showRecovery();
+      else if(user)startGateSync();
+      else gateShow("auth");
+    }).catch(function(){
+      gateError("Impossible de vérifier ta connexion. Vérifie ton internet, puis réessaie.");
     });
     client.auth.onAuthStateChange(function(ev,session){
       var was=user;user=session?session.user:null;
       if(ev==="PASSWORD_RECOVERY"){showRecovery();return}
-      if(ev==="SIGNED_OUT"){blockedSync=false;draw();return}
+      if(ev==="SIGNED_OUT"){blockedSync=false;gateSyncedFor="";moveSetup(false);moveRecovery(false);draw();gateShow("auth");return}
       draw();
-      if(user&&!recovering&&(!was||was.id!==user.id))pullThenPush();
+      if(user&&!recovering&&(!was||was.id!==user.id))startGateSync();
+      else if(!user&&gateStep==="unlocked")gateShow("auth");
     });
     setInterval(function(){checkChanges(true)},15000);
     document.addEventListener("visibilitychange",function(){if(document.hidden)checkChanges(true)});
@@ -3916,7 +4043,8 @@ create policy "own data" on public.user_data
       try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
       draw();
       msg("Nouveau mot de passe enregistré. Tu es connecté, tout est bon !");
-      if(user)pullThenPush();
+      moveRecovery(false);
+      if(user)startGateSync();else gateShow("auth");
     });
   };
   $("accAutoRestore").onclick=function(){
@@ -3941,6 +4069,65 @@ create policy "own data" on public.user_data
     msg("Configuration enregistrée, rechargement…");
     setTimeout(function(){location.reload()},600);
   };
+
+  function gateCreds(){
+    var email=$("gateEmail").value.trim(),pass=$("gatePass").value;
+    if(!email||pass.length<6){gateMsg("Entre ton e-mail et un mot de passe de 6 caractères minimum.");return null}
+    gateMsg("");return {email:email,password:pass};
+  }
+  $("gateLogin").onclick=function(){
+    if(!client){gateMsg("Les comptes ne sont pas encore activés.");return}
+    var c=gateCreds();if(!c)return;
+    gateMsg("Connexion en cours…");
+    client.auth.signInWithPassword(c).then(function(r){
+      if(r.error)gateMsg("Connexion impossible : vérifie ton e-mail et ton mot de passe. Si tu viens de créer ton compte, confirme d'abord l'e-mail reçu.");
+      else gateMsg("");
+    }).catch(function(){gateMsg("Connexion impossible : vérifie ton internet, puis réessaie.")});
+  };
+  $("gateSignup").onclick=function(){
+    if(!client){gateMsg("Les comptes ne sont pas encore activés.");return}
+    var c=gateCreds();if(!c)return;
+    gateMsg("Création du compte…");
+    c.options={emailRedirectTo:location.origin+location.pathname};
+    client.auth.signUp(c).then(function(r){
+      if(r.error){gateMsg("Création impossible : "+r.error.message);return}
+      if(r.data&&r.data.session)gateMsg("Compte créé, bienvenue dans Venom Fit !");
+      else gateMsg("Compte créé ! Vérifie ta boîte e-mail, clique sur le lien de confirmation, puis reviens te connecter ici.");
+    }).catch(function(){gateMsg("Création impossible : vérifie ton internet, puis réessaie.")});
+  };
+  $("gateReset").onclick=function(){
+    if(!client){gateMsg("Les comptes ne sont pas encore activés.");return}
+    var email=$("gateEmail").value.trim();
+    if(!email){gateMsg("Entre ton e-mail ci-dessus, puis touche à nouveau « Mot de passe oublié ».");return}
+    client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}).then(function(r){
+      gateMsg(r.error?("Envoi impossible : "+r.error.message):"E-mail de réinitialisation envoyé à "+email+". Ouvre le lien reçu : tu reviendras ici pour choisir ton nouveau mot de passe.");
+    }).catch(function(){gateMsg("Envoi impossible : vérifie ton internet, puis réessaie.")});
+  };
+  $("gateRetry").onclick=function(){
+    gateMsg("");
+    if(!client){location.reload();return}
+    if(user){blockedSync=false;startGateSync();return}
+    gateShow("loading");
+    client.auth.getSession().then(function(r){
+      user=r.data&&r.data.session?r.data.session.user:null;
+      draw();
+      if(user)startGateSync();else gateShow("auth");
+    }).catch(function(){gateError("Impossible de vérifier ta connexion. Vérifie ton internet, puis réessaie.")});
+  };
+  $("gateLogout").onclick=function(){
+    if(!client)return;
+    push().then(function(){client.auth.signOut()});
+  };
+  var setupFormEl=$("setupForm");
+  if(setupFormEl)setupFormEl.addEventListener("submit",function(){
+    setTimeout(function(){
+      if(gateStep==="profile"&&user&&profileExists()){
+        setLocalUpdated(Date.now());
+        gateUnlock();
+        push();
+      }
+    },0);
+  });
   window.accountSync={push:push,configured:configured,snapshot:snapshot,apply:apply,hash:hash,cleanData:cleanData,autoBackup:autoBackup};
   init();
 })();
