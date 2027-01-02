@@ -3059,6 +3059,26 @@ create policy "own data" on public.user_data
 #gym .coachday li{margin:6px 0}
 #gym .coachform{display:flex;flex-direction:column;gap:14px}
 #gym .coachmsg{background:rgba(139,92,246,.12);border:1px solid #3B2A66;border-radius:16px;padding:14px}
+#gym #coachStart{width:100%;min-height:64px;font-size:1.15rem;border-radius:18px;margin:4px 0 10px}
+#gym .coachweek{border:1px solid var(--hair);border-radius:16px;padding:12px 14px}
+#gym .coachweek summary{cursor:pointer;font-weight:700;padding:6px 0}
+#gym .coachweek p{margin:8px 0;color:var(--muted)}
+#gym .coachchat{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+#gym .coachlog{display:flex;flex-direction:column;gap:10px;max-height:340px;overflow-y:auto}
+#gym .coachbubble{border-radius:16px;padding:12px 14px;max-width:92%}
+#gym .coachbubble.me{align-self:flex-end;background:linear-gradient(135deg,var(--accent-a),var(--accent-b));color:#fff}
+#gym .coachbubble.coach{align-self:flex-start;background:rgba(255,255,255,.05);border:1px solid var(--hair)}
+#gym .coachsend{display:grid;grid-template-columns:1fr auto;gap:12px}
+#gym .coachsend input{min-height:56px}
+#gym .coachsend button{min-height:56px;padding:0 22px}
+#gym .coachmemory{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+#gym .coachnote{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid var(--hair);border-radius:14px;padding:10px 12px}
+#gym .coachnote button{flex:0 0 auto;min-height:44px}
+#gym .coachchips{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+#gym .coachchip{min-height:52px;padding:12px 18px;border-radius:999px;border:1px solid var(--line);background:var(--field);color:var(--muted);font-weight:700;font-size:1rem}
+#gym .coachchip[aria-pressed="true"]{background:linear-gradient(135deg,var(--accent-a),var(--accent-b));color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(124,58,237,.35)}
+#gym .coachzones{background:rgba(139,92,246,.10);border:1px solid #3B2A66;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+#gym .coachzones button{align-self:flex-start;min-height:48px}
 @media(max-width:520px){#gym .coachgrid{grid-template-columns:1fr}}
 #gymSummary{background:linear-gradient(160deg,#211A38,#0D0A1A);border:1px solid #3B2A66;border-radius:20px;padding:18px}
 @media(max-width:420px){#gym .steppers{grid-template-columns:1fr}#gym .setrow{grid-template-columns:52px 1fr 1fr 52px}}
@@ -3093,22 +3113,39 @@ create policy "own data" on public.user_data
           <option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
         <label class="field"><span class="cap">Matériel disponible</span><select id="coachEquip">
           <option value="salle">Salle complète</option><option value="halteres">Haltères à la maison</option><option value="corps">Poids du corps</option></select></label>
-        <label class="field"><span class="cap">Groupe à privilégier (optionnel)</span><select id="coachFocus"><option value="">Aucun en particulier</option></select></label>
-        <label class="field"><span class="cap">Groupe à éviter (optionnel)</span><select id="coachAvoid"><option value="">Aucun</option></select></label>
-        <label class="field"><span class="cap">Blessures ou limitations (optionnel)</span><input id="coachLimits" placeholder="ex. épaule droite sensible"></label>
+        <div class="field"><span class="cap">Zones à privilégier (plusieurs choix possibles)</span>
+          <p class="note">Touche toutes les zones que tu veux renforcer, ou aucune.</p>
+          <div class="coachchips" id="coachFocusChips" role="group" aria-label="Zones à privilégier"></div></div>
+        <div class="field"><span class="cap">Zones à éviter (plusieurs choix possibles)</span>
+          <div class="coachchips" id="coachAvoidChips" role="group" aria-label="Zones à éviter"></div></div>
+        <div class="field"><span class="cap">Zones sensibles ou où ça fait mal (plusieurs choix possibles)</span>
+          <p class="note">Choisis simplement les endroits concernés : le coach allège ou remplace les exercices qui les sollicitent fort.</p>
+          <div class="coachchips" id="coachSensitiveChips" role="group" aria-label="Zones sensibles"></div></div>
+        <label class="field"><span class="cap">Autre précision (optionnel)</span><input id="coachSensitiveNote" maxlength="160" placeholder="ex. épaule droite sensible depuis un mois"></label>
         <button type="submit" class="primary" id="coachGenerate">Créer mon programme</button>
       </form>
       <div id="coachPlan" hidden>
         <div class="coachmsg" id="coachMessage"></div>
         <p class="note" id="coachWeek"></p>
+        <div class="coachzones" id="coachZonesSummary"></div>
         <h3 id="coachTodayTitle">Séance du jour</h3>
         <div id="coachToday"></div>
-        <div class="btnrow">
-          <button type="button" class="primary" id="coachStart">Démarrer la séance du coach</button>
-          <button type="button" class="ghost" id="coachEdit">Modifier mes réponses</button>
+        <button type="button" class="primary" id="coachStart">▶ Démarrer la séance</button>
+        <button type="button" class="ghost" id="coachEdit">Modifier mes réponses</button>
+        <details class="coachweek"><summary>Ton programme de la semaine</summary><div id="coachProgram"></div></details>
+        <div class="coachchat">
+          <h3>Parler au coach</h3>
+          <p class="note">Dis-lui par exemple : « je suis fatigué », « évite les jambes », « séance courte », « focus pectoraux », « plus dur ». Il s'en souvient et ajuste ta séance.</p>
+          <div class="coachlog" id="coachChatLog" aria-live="polite"></div>
+          <form class="coachsend" id="coachChatForm">
+            <input id="coachChatInput" placeholder="Écris à ton coach…" autocomplete="off" maxlength="300" aria-label="Message au coach">
+            <button type="submit" class="primary" id="coachChatSend">Envoyer</button>
+          </form>
         </div>
-        <h3>Ton programme de la semaine</h3>
-        <div class="coachgrid" id="coachProgram"></div>
+        <div class="coachmemory">
+          <h3>Ce que le coach retient de toi</h3>
+          <div id="coachMemory"></div>
+        </div>
         <h3>Conseils de ton coach</h3>
         <div id="coachAdvice"></div>
         <p class="note">Le Coach privé donne des conseils généraux d'entraînement, ce n'est pas un avis médical. En cas de douleur, arrête l'exercice et demande conseil à un professionnel de santé.</p>
@@ -3494,8 +3531,23 @@ create policy "own data" on public.user_data
     return o})}
   function cleanSessions(a){if(!Array.isArray(a))return[];return a.filter(function(s){return s&&Array.isArray(s.ex)&&isFinite(+s.d)}).slice(0,500).map(function(s){return{id:String(s.id||s.d),d:+s.d,name:String(s.name||"Séance").slice(0,60),duration:clamp(Math.round(+s.duration),0,86400,0),ex:cleanEx(s.ex)}})}
 
+  var COACH_ZONE_VALUES=["Pectoraux","Dos","Épaules","Biceps","Triceps","Jambes","Fessiers","Mollets","Abdos","Cardio / Full body"];
+  var COACH_SENSITIVE_VALUES=["Épaule","Coude","Poignet","Bas du dos","Genou","Cheville","Hanche","Nuque"];
+  function cleanZoneList(v,legacy,allowed){
+    var out=[];
+    if(Array.isArray(v))v.forEach(function(x){if(allowed.indexOf(x)>=0&&out.indexOf(x)<0)out.push(x)});
+    if(!out.length&&legacy&&allowed.indexOf(legacy)>=0)out.push(legacy);
+    return out.slice(0,allowed.length);
+  }
+  function sensitiveFromText(t){
+    var x=String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),out=[];
+    [["epaule","Épaule"],["coude","Coude"],["poignet","Poignet"],["bas du dos","Bas du dos"],["lombaire","Bas du dos"],
+     ["genou","Genou"],["cheville","Cheville"],["hanche","Hanche"],["nuque","Nuque"],["cou ","Nuque"]]
+     .forEach(function(m){if(x.indexOf(m[0])>=0&&out.indexOf(m[1])<0)out.push(m[1])});
+    return out;
+  }
   function cleanCoach(v){
-    var o={enabled:false,answers:null,program:[],adjustments:{},nextIndex:0,activeIndex:-1,lastMessage:"",generatedAt:0};
+    var o={enabled:false,answers:null,program:[],adjustments:{},nextIndex:0,activeIndex:-1,lastMessage:"",generatedAt:0,memory:{notes:[],prefs:{avoid:"",focus:"",avoidGroups:[],focusGroups:[],sensitiveZones:[],intensity:"",duration:"",equip:"",limits:[]},chat:[]}};
     if(!v||typeof v!=="object"||Array.isArray(v))return o;
     o.enabled=!!v.enabled;
     if(v.answers&&typeof v.answers==="object"){
@@ -3505,8 +3557,13 @@ create policy "own data" on public.user_data
         level:["debutant","intermediaire","avance"].indexOf(a.level)>=0?a.level:"debutant",
         days:clamp(Math.round(+a.days),2,6,3),
         equip:["salle","halteres","corps"].indexOf(a.equip)>=0?a.equip:"salle",
-        focus:String(a.focus||"").slice(0,30),avoid:String(a.avoid||"").slice(0,30),
-        limits:String(a.limits||"").slice(0,160)};
+        focusGroups:cleanZoneList(a.focusGroups,a.focus,COACH_ZONE_VALUES),
+        avoidGroups:cleanZoneList(a.avoidGroups,a.avoid,COACH_ZONE_VALUES),
+        sensitiveZones:cleanZoneList(a.sensitiveZones,"",COACH_SENSITIVE_VALUES).concat(
+          Array.isArray(a.sensitiveZones)?[]:sensitiveFromText(a.limits)).filter(function(x,i,arr){return arr.indexOf(x)===i}),
+        sensitiveNote:String(a.sensitiveNote!=null?a.sensitiveNote:(a.limits||"")).slice(0,160)};
+      o.answers.focus=o.answers.focusGroups[0]||"";o.answers.avoid=o.answers.avoidGroups[0]||"";
+      o.answers.limits=o.answers.sensitiveNote;
     }
     if(Array.isArray(v.program))o.program=v.program.slice(0,6).filter(function(d){return d&&Array.isArray(d.ex)}).map(function(d){
       return{name:String(d.name||"Séance").slice(0,60),focus:String(d.focus||"").slice(0,80),
@@ -3523,8 +3580,25 @@ create policy "own data" on public.user_data
           reps:clamp(Math.round(+x.reps),-5,10,0),note:String(x.note||"").slice(0,160),date:clamp(+x.date,0,4102444800000,0)}});
     o.nextIndex=clamp(Math.round(+v.nextIndex),0,5,0);
     o.activeIndex=clamp(Math.round(+v.activeIndex),-1,5,-1);
-    o.lastMessage=String(v.lastMessage||"").slice(0,400);
+    o.lastMessage=String(v.lastMessage||"").slice(0,600);
     o.generatedAt=clamp(+v.generatedAt,0,4102444800000,0);
+    if(v.memory&&typeof v.memory==="object"&&!Array.isArray(v.memory)){
+      var m=v.memory,mp=(m.prefs&&typeof m.prefs==="object")?m.prefs:{};
+      o.memory={
+        notes:Array.isArray(m.notes)?m.notes.slice(-60).filter(function(n){return n&&typeof n.text==="string"}).map(function(n){
+          return{id:String(n.id||n.date||"").slice(0,40),date:clamp(+n.date,0,4102444800000,0),text:n.text.slice(0,300),kind:String(n.kind||"note").slice(0,30)}}):[],
+        prefs:{avoidGroups:cleanZoneList(mp.avoidGroups,mp.avoid,COACH_ZONE_VALUES),
+          focusGroups:cleanZoneList(mp.focusGroups,mp.focus,COACH_ZONE_VALUES),
+          sensitiveZones:cleanZoneList(mp.sensitiveZones,"",COACH_SENSITIVE_VALUES),
+          avoid:"",focus:"",
+          intensity:["light","normal","hard"].indexOf(mp.intensity)>=0?mp.intensity:"",
+          duration:["short","normal"].indexOf(mp.duration)>=0?mp.duration:"",
+          equip:["salle","halteres","corps"].indexOf(mp.equip)>=0?mp.equip:"",
+          limits:Array.isArray(mp.limits)?mp.limits.slice(-20).map(function(x){return String(x).slice(0,160)}):[]},
+        chat:Array.isArray(m.chat)?m.chat.slice(-40).filter(function(x){return x&&typeof x.text==="string"}).map(function(x){
+          return{date:clamp(+x.date,0,4102444800000,0),from:x.from==="me"?"me":"coach",text:x.text.slice(0,600)}}):[]};
+    }
+    o.memory.prefs.avoid=o.memory.prefs.avoidGroups[0]||"";o.memory.prefs.focus=o.memory.prefs.focusGroups[0]||"";
     return o;
   }
   var data={sessions:[],draft:{name:"Push",startedAt:0,ex:[]},goal:4,prefs:{},sound:false};
@@ -3889,6 +3963,28 @@ create policy "own data" on public.user_data
     "Mollets":"Amplitude complète, pause en bas, montée lente.",
     "Abdos":"Expire fort, bassin légèrement rentré, pas de douleur au dos.",
     "Cardio / Full body":"Rythme régulier, respiration contrôlée, technique propre."};
+  var COACH_SENSITIVE_HARD={
+    "Épaule":["Développé militaire barre","Dips","Élévations frontales","Développé épaules machine","Pompes diamant"],
+    "Coude":["Barre au front","Dips","Extension haltère au-dessus de la tête","Curl biceps barre"],
+    "Poignet":["Curl biceps barre","Développé couché","Pompes","Pompes diamant","Farmer's walk"],
+    "Bas du dos":["Soulevé de terre","Soulevé de terre roumain","Rowing barre","Squat","Kettlebell swing","Thrusters haltères"],
+    "Genou":["Squat","Fentes haltères","Leg extension","Step-up haltères","Squat bulgare","Fentes marchées","Burpees","Corde à sauter","Hack squat"],
+    "Cheville":["Corde à sauter","Burpees","Mollets debout","Fentes marchées","Mountain climbers"],
+    "Hanche":["Squat","Soulevé de terre sumo","Fentes haltères","Squat bulgare","Fentes marchées"],
+    "Nuque":["Shrugs haltères","Développé militaire barre","Développé épaules machine"]};
+  var COACH_SENSITIVE_GROUPS={
+    "Épaule":["Épaules","Pectoraux","Triceps"],"Coude":["Biceps","Triceps"],"Poignet":["Biceps","Pectoraux","Dos"],
+    "Bas du dos":["Dos","Jambes","Fessiers"],"Genou":["Jambes","Fessiers","Cardio / Full body"],
+    "Cheville":["Mollets","Jambes","Cardio / Full body"],"Hanche":["Jambes","Fessiers"],"Nuque":["Épaules","Dos"]};
+  function coachSensitiveHits(lib,answers){
+    return (answers.sensitiveZones||[]).filter(function(z){
+      return (COACH_SENSITIVE_HARD[z]||[]).indexOf(lib[0])>=0;});
+  }
+  function coachSensitiveSoft(lib,answers){
+    return (answers.sensitiveZones||[]).filter(function(z){
+      return (COACH_SENSITIVE_GROUPS[z]||[]).indexOf(lib[1])>=0;});
+  }
+  function coachZoneLabel(g){return g==="Cardio / Full body"?"Cardio":g}
   function coachProfile(){
     var out={weight:0,target:0,goalKcal:0,tdee:0,protein:0,profile:null};
     try{
@@ -3937,26 +4033,50 @@ create policy "own data" on public.user_data
     return answers.level==="debutant"?10:20;
   }
   function coachPick(candidates,answers,used){
+    /* Alternative douce du même groupe si tous les candidats sollicitent une zone sensible */
+    var firstLib=candidates.length?libFind(candidates[0]):null;
+    if(firstLib&&(answers.sensitiveZones||[]).length){
+      var gentle=LIB.filter(function(l){return l[1]===firstLib[1]&&!coachSensitiveHits(l,answers).length})
+        .map(function(l){return l[0]});
+      candidates=candidates.concat(gentle);
+    }
+    for(var pass=0;pass<2;pass++){
     for(var i=0;i<candidates.length;i++){
       var lib=libFind(candidates[i]);if(!lib)continue;
       if(used[lib[0].toLowerCase()])continue;
       if(!coachAllowed(lib,answers.equip))continue;
-      if(answers.avoid&&lib[1]===answers.avoid)continue;
+      if((answers.avoidGroups||[]).indexOf(lib[1])>=0)continue;
+      var hard=coachSensitiveHits(lib,answers);
+      if(pass===0&&hard.length)continue; /* d'abord les alternatives plus douces */
       used[lib[0].toLowerCase()]=1;
       var sc=coachScheme(answers,lib);
       var adj=data.coach.adjustments[lib[0].toLowerCase()];
-      return{n:lib[0],group:lib[1],equip:lib[2],sets:sc.sets,
-        reps:clamp(sc.reps+(adj?adj.reps:0),1,3600,sc.reps),rest:sc.rest,unit:sc.unit,
-        load:coachLoad(lib,answers),cue:COACH_CUES[lib[1]]||"Technique propre, respiration contrôlée."};
-    }
+      var sets=sc.sets,load=coachLoad(lib,answers),rest=sc.rest;
+      var cue=COACH_CUES[lib[1]]||"Technique propre, respiration contrôlée.";
+      if((answers.focusGroups||[]).indexOf(lib[1])>=0)sets=Math.min(6,sets+1);
+      var soft=coachSensitiveSoft(lib,answers);
+      if(hard.length||soft.length){
+        sets=Math.max(2,sets-1);rest=Math.min(300,rest+15);
+        if(load>0)load=Math.round(load*0.8*2)/2;
+        cue+=" Zone sensible ("+(hard.length?hard:soft).join(", ").toLowerCase()+") : charge allégée, amplitude confortable, arrête si ça fait mal.";
+      }
+      return{n:lib[0],group:lib[1],equip:lib[2],sets:sets,
+        reps:clamp(sc.reps+(adj?adj.reps:0),1,3600,sc.reps),rest:rest,unit:sc.unit,
+        load:load,cue:cue};
+    }}
     return null;
   }
-  function coachDay(name,focus,slots,answers){
+  function coachDay(name,focus,slots,answers,dayIndex){
     var used={},ex=[];
     slots.forEach(function(c){var e=coachPick(c,answers,used);if(e)ex.push(e)});
-    if(answers.focus&&answers.focus!==answers.avoid){
-      var extra=LIB.filter(function(l){return l[1]===answers.focus}).map(function(l){return l[0]});
-      var e2=coachPick(extra,answers,used);if(e2&&ex.length<8)ex.push(e2);
+    var focuses=(answers.focusGroups||[]).filter(function(g){return (answers.avoidGroups||[]).indexOf(g)<0});
+    if(focuses.length){
+      /* Jusqu'à 2 zones privilégiées renforcées par séance, en rotation sur la semaine */
+      for(var k=0;k<Math.min(2,focuses.length);k++){
+        var g=focuses[((dayIndex||0)*2+k)%focuses.length];
+        var extra=LIB.filter(function(l){return l[1]===g}).map(function(l){return l[0]});
+        var e2=coachPick(extra,answers,used);if(e2&&ex.length<9)ex.push(e2);
+      }
     }
     if(answers.goal==="perte"||answers.goal==="endurance"){
       var fin=coachPick(["Burpees","Mountain climbers","Corde à sauter","Battle ropes","Kettlebell swing"],answers,used);
@@ -3980,7 +4100,7 @@ create policy "own data" on public.user_data
       5:[["Push","Pecs, épaules, triceps",P.push],["Pull","Dos, biceps",P.pull],["Legs","Jambes, fessiers, mollets",P.legs],["Haut du corps","Pecs, dos, bras",P.upper],["Bas du corps","Jambes et fessiers",P.lower]],
       6:[["Push A","Pecs, épaules, triceps",P.push],["Pull A","Dos, biceps",P.pull],["Legs A","Jambes, fessiers, mollets",P.legs],["Push B","Pecs, épaules, triceps",P.push],["Pull B","Dos, biceps",P.pull],["Legs B","Jambes, fessiers, mollets",P.legs]]
     };
-    return splits[answers.days].map(function(d){return coachDay(d[0],d[1],d[2],answers)});
+    return splits[answers.days].map(function(d,i){return coachDay(d[0],d[1],d[2],answers,i)});
   }
   function coachLoadText(e){
     if(e.equip==="Poids du corps")return "poids du corps";
@@ -3989,6 +4109,180 @@ create policy "own data" on public.user_data
   }
   function coachExLine(e){
     return e.n+" : "+e.sets+" × "+e.reps+(e.unit==="s"?" s":" rép.")+", repos "+fmtRest(e.rest)+", "+coachLoadText(e);
+  }
+
+  function coachNorm(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+  var COACH_GROUP_WORDS={"pectoraux":"Pectoraux","pecs":"Pectoraux","poitrine":"Pectoraux","dos":"Dos","epaules":"Épaules","biceps":"Biceps","triceps":"Triceps","jambes":"Jambes","jambe":"Jambes","fessiers":"Fessiers","fesses":"Fessiers","mollets":"Mollets","abdos":"Abdos","abdominaux":"Abdos","cardio":"Cardio / Full body"};
+  function coachGroupIn(t){for(var k in COACH_GROUP_WORDS)if(t.indexOf(k)>=0)return COACH_GROUP_WORDS[k];return ""}
+  function coachGroupsIn(t){var out=[];for(var k in COACH_GROUP_WORDS)if(t.indexOf(k)>=0&&out.indexOf(COACH_GROUP_WORDS[k])<0)out.push(COACH_GROUP_WORDS[k]);return out}
+  var COACH_SENSITIVE_WORDS={"epaule":"Épaule","coude":"Coude","poignet":"Poignet","bas du dos":"Bas du dos","lombaire":"Bas du dos","genou":"Genou","cheville":"Cheville","hanche":"Hanche","nuque":"Nuque"};
+  function coachSensitiveIn(t){var out=[];for(var k in COACH_SENSITIVE_WORDS)if(t.indexOf(k)>=0&&out.indexOf(COACH_SENSITIVE_WORDS[k])<0)out.push(COACH_SENSITIVE_WORDS[k]);return out}
+  function coachAddZones(list,zones){zones.forEach(function(z){if(list.indexOf(z)<0)list.push(z)});return list}
+  function coachRemember(text,kind){
+    var m=data.coach.memory;
+    m.notes.push({id:String(Date.now())+"-"+m.notes.length,date:Date.now(),text:text.slice(0,300),kind:kind||"note"});
+    if(m.notes.length>60)m.notes=m.notes.slice(-60);
+  }
+  function coachRegen(){
+    var c=data.coach;if(!c.answers)return;
+    var idx=c.program.length?c.nextIndex%c.program.length:0;
+    c.program=coachGenerate(c.answers);
+    c.nextIndex=Math.min(idx,c.program.length-1);c.activeIndex=-1;c.generatedAt=Date.now();
+  }
+  function coachTodayEx(){var c=data.coach;return c.program.length?c.program[c.nextIndex%c.program.length].ex:[]}
+  function coachDrawChat(){
+    var box=$("coachChatLog");if(!box)return;box.textContent="";
+    var chat=data.coach.memory.chat;
+    if(!chat.length){var p=document.createElement("p");p.className="note";p.textContent="Ton coach t'écoute. Tout ce que tu lui dis, il le retient pour adapter tes séances.";box.appendChild(p);return}
+    chat.forEach(function(x){var d=document.createElement("div");d.className="coachbubble "+x.from;d.textContent=x.text;box.appendChild(d)});
+    box.scrollTop=box.scrollHeight;
+  }
+  function coachDrawMemory(){
+    var box=$("coachMemory");if(!box)return;box.textContent="";
+    var m=data.coach.memory,items=[];
+    if(m.prefs.avoidGroups.length)items.push("Éviter : "+m.prefs.avoidGroups.map(coachZoneLabel).join(", "));
+    if(m.prefs.focusGroups.length)items.push("Zones privilégiées : "+m.prefs.focusGroups.map(coachZoneLabel).join(", "));
+    if(m.prefs.sensitiveZones.length)items.push("Zones sensibles : "+m.prefs.sensitiveZones.join(", "));
+    if(m.prefs.intensity)items.push("Intensité : "+({light:"légère",normal:"normale",hard:"élevée"}[m.prefs.intensity]));
+    if(m.prefs.duration==="short")items.push("Séances courtes préférées");
+    if(m.prefs.equip)items.push("Matériel : "+({salle:"salle complète",halteres:"haltères à la maison",corps:"poids du corps"}[m.prefs.equip]));
+    m.prefs.limits.forEach(function(x){items.push("Limitation : "+x)});
+    if(items.length){var p=document.createElement("p");p.className="note";p.textContent=items.join(" · ");box.appendChild(p)}
+    if(!m.notes.length){var e=document.createElement("p");e.className="note";e.textContent="Rien pour l'instant. Parle au coach, il retiendra ce que tu lui dis.";box.appendChild(e);return}
+    m.notes.slice().reverse().forEach(function(n){
+      var row=document.createElement("div");row.className="coachnote";
+      var span=document.createElement("span");
+      span.textContent=new Date(n.date).toLocaleDateString("fr-FR")+" — « "+n.text+" »";
+      var btn=document.createElement("button");btn.type="button";btn.className="ghost";btn.textContent="Supprimer";
+      btn.setAttribute("aria-label","Supprimer cette note");
+      btn.onclick=function(){
+        data.coach.memory.notes=data.coach.memory.notes.filter(function(x){return x.id!==n.id});
+        save();coachDrawMemory();
+      };
+      row.appendChild(span);row.appendChild(btn);box.appendChild(row);
+    });
+  }
+  function coachReply(raw){
+    var c=data.coach,a=c.answers,m=c.memory,t=coachNorm(raw),group=coachGroupIn(t),pr=coachProfile();
+    var name=a&&a.name?" "+a.name:"";
+    if(!a||!c.program.length)return "Active d'abord ton programme avec le questionnaire ci-dessus, ensuite je pourrai ajuster tes séances.";
+    if(/fatigu|creve|epuise|pas dormi|mal dormi/.test(t)){
+      m.prefs.intensity="light";
+      coachTodayEx().forEach(function(e){e.sets=Math.max(2,e.sets-1);if(e.load>0)e.load=Math.round(e.load*0.85*2)/2;e.rest=Math.min(300,e.rest+30)});
+      return "Noté"+name+", tu es fatigué : j'ai allégé la séance du jour (une série de moins, charges réduites, repos plus longs). Je m'en souviens. La récupération fait partie de la progression.";
+    }
+    if(/douleur|mal au|mal a|mal aux|bless|gene|sensible/.test(t)){
+      m.prefs.intensity="light";
+      if(m.prefs.limits.indexOf(raw.slice(0,160))<0)m.prefs.limits.push(raw.slice(0,160));
+      var zones=coachSensitiveIn(t);
+      if(zones.length){
+        coachAddZones(a.sensitiveZones,zones);coachAddZones(m.prefs.sensitiveZones,zones);
+        coachRegen();
+        return "Je retiens"+name+" : zone"+(zones.length>1?"s":"")+" sensible"+(zones.length>1?"s":"")+" "+zones.join(", ").toLowerCase()
+          +" (en plus de ce que tu m'avais déjà dit). J'ai régénéré ton programme en évitant ou allégeant les exercices qui la sollicitent fort, avec des alternatives plus douces. Si la douleur persiste ou s'aggrave, arrête et demande conseil à un professionnel de santé : je ne remplace pas un avis médical.";
+      }
+      coachTodayEx().forEach(function(e){e.sets=Math.max(2,e.sets-1);if(e.load>0)e.load=Math.round(e.load*0.8*2)/2;e.rest=Math.min(300,e.rest+30)});
+      return "Je retiens ça"+name+" et j'ai allégé la séance. Tu peux aussi cocher tes zones sensibles dans mes réglages. Si la douleur persiste ou s'aggrave, arrête et demande conseil à un professionnel de santé : je ne remplace pas un avis médical.";
+    }
+    if(/plus dur|trop facile|augmente|charge plus|intensif/.test(t)){
+      m.prefs.intensity="hard";
+      coachTodayEx().forEach(function(e){if(e.load>0)e.load=Math.round((e.load+2.5)*10)/10;else e.reps=Math.min(60,e.reps+2);e.rest=Math.max(30,e.rest-15)});
+      return "C'est noté"+name+" : séance du jour renforcée (charges augmentées ou répétitions en plus, repos un peu plus courts). Technique propre avant tout.";
+    }
+    if(/seance courte|moins de temps|pas le temps|rapide|30 min|20 min|court/.test(t)){
+      m.prefs.duration="short";
+      var day=c.program[c.nextIndex%c.program.length];
+      day.ex=day.ex.slice(0,4);
+      day.ex.forEach(function(e){e.sets=Math.min(3,e.sets);e.rest=Math.min(60,e.rest)});
+      return "Compris"+name+" : séance raccourcie à "+day.ex.length+" exercices, 3 séries maximum et repos courts. Je retiens que tu préfères les séances courtes.";
+    }
+    if(group&&/evite|pas de|sans|arrete|plus de/.test(t)){
+      var av=coachGroupsIn(t);
+      coachAddZones(a.avoidGroups,av);coachAddZones(m.prefs.avoidGroups,av);
+      a.focusGroups=a.focusGroups.filter(function(g){return av.indexOf(g)<0});
+      m.prefs.focusGroups=m.prefs.focusGroups.filter(function(g){return av.indexOf(g)<0});
+      a.avoid=a.avoidGroups[0]||"";m.prefs.avoid=a.avoid;a.focus=a.focusGroups[0]||"";m.prefs.focus=a.focus;
+      coachRegen();
+      return "D'accord"+name+", je retiens : on évite "+a.avoidGroups.map(coachZoneLabel).join(", ").toLowerCase()+". J'ai régénéré ton programme sans ces zones, la séance du jour ci-dessus est à jour.";
+    }
+    if(group&&/focus|accent|privilegi|plus de|renforce|travaille/.test(t)){
+      var fo=coachGroupsIn(t).filter(function(g){return a.avoidGroups.indexOf(g)<0});
+      coachAddZones(a.focusGroups,fo);coachAddZones(m.prefs.focusGroups,fo);
+      a.focus=a.focusGroups[0]||"";m.prefs.focus=a.focus;
+      coachRegen();
+      return "Noté"+name+" : zones privilégiées "+a.focusGroups.map(coachZoneLabel).join(", ").toLowerCase()+". J'ai régénéré ton programme en renforçant chacune de ces zones sur la semaine.";
+    }
+    if(/maison|pas de materiel|sans materiel|poids du corps/.test(t)){
+      a.equip=/haltere/.test(t)?"halteres":"corps";m.prefs.equip=a.equip;coachRegen();
+      return "Compris"+name+" : programme adapté "+(a.equip==="halteres"?"aux haltères à la maison":"au poids du corps")+". Je m'en souviens pour les prochaines séances.";
+    }
+    if(/salle de sport|je suis a la salle|retour a la salle/.test(t)){
+      a.equip="salle";m.prefs.equip="salle";coachRegen();
+      return "Parfait"+name+" : programme salle complète régénéré, je retiens ton matériel.";
+    }
+    var goalMap=[[/perdre|perte de poids|maigrir|secher/,"perte"],[/prendre du muscle|masse|hypertrophie/,"muscle"],[/force|plus fort/,"force"],[/endurance|cardio/,"endurance"],[/recomposition|recomp/,"recomp"]];
+    for(var i=0;i<goalMap.length;i++)if(goalMap[i][0].test(t)&&/objectif|veux|veut|passer|change/.test(t)){
+      a.goal=goalMap[i][1];coachRegen();data.goal=a.days;
+      return "Nouvel objectif retenu"+name+" : "+COACH_GOALS[a.goal]+". Séries, répétitions et repos de ton programme sont adaptés.";
+    }
+    if(/proteine/.test(t)){
+      if(pr.weight){var per=a.goal==="perte"||a.goal==="recomp"?2:a.goal==="muscle"||a.goal==="force"?1.8:1.6;
+        return "Pour ton objectif ("+COACH_GOALS[a.goal]+") à "+kg(pr.weight)+" kg, vise environ "+Math.round(pr.weight*per)+" g de protéines par jour.";}
+      return "Complète ton poids dans ton profil et je te calculerai ton objectif protéines.";
+    }
+    if(/calorie|manger|nutrition|deficit|surplus/.test(t)){
+      if(pr.goalKcal)return "Ton objectif actuel est de "+nf(pr.goalKcal)+" kcal/jour"+(pr.tdee?", pour une dépense estimée de "+nf(pr.tdee)+" kcal":"")+". Reste régulier, c'est la constance qui fait le résultat.";
+      return "Complète ton profil calorique dans Suivi et je te dirai où tu en es.";
+    }
+    if(/repos|recuperation|dormir|sommeil/.test(t))
+      return "Le repos entre séries est déjà réglé dans ta séance du jour. Entre les séances : 7 à 9 h de sommeil, de l'eau, et au moins un jour léger après une grosse séance jambes.";
+    if(/prochaine seance|demain|apres/.test(t)){
+      var nx=c.program[(c.nextIndex+1)%c.program.length];
+      return "Après la séance du jour ("+c.program[c.nextIndex%c.program.length].name+"), la prochaine sera : "+nx.name+" ("+nx.focus+").";
+    }
+    if(/merci|super|parfait|top/.test(t))return "Avec plaisir"+name+" ! Je garde tout ça en mémoire. Quand tu es prêt, appuie sur « Démarrer la séance ».";
+    var recall=m.prefs.avoidGroups.length?" Au fait, je me souviens que tu m'avais dit d'éviter "+m.prefs.avoidGroups.map(coachZoneLabel).join(", ").toLowerCase()+", ton programme en tient compte.":"";
+    return "C'est noté"+name+", je le retiens."+recall+" Tu peux aussi me dire : « je suis fatigué », « séance courte », « évite les jambes », « focus pectoraux », « plus dur », ou me demander tes protéines.";
+  }
+  function coachBuildChips(id,values,labels,withNone){
+    var box=$(id);if(!box||box.children.length)return;
+    if(withNone){
+      var none=document.createElement("button");none.type="button";none.className="coachchip";
+      none.textContent="Aucune";none.dataset.value="";none.setAttribute("aria-pressed","false");
+      none.onclick=function(){Array.prototype.forEach.call(box.children,function(b){b.setAttribute("aria-pressed","false")});
+        none.setAttribute("aria-pressed","true")};
+      box.appendChild(none);
+    }
+    values.forEach(function(v,i){
+      var b=document.createElement("button");b.type="button";b.className="coachchip";
+      b.textContent=labels?labels[i]:v;b.dataset.value=v;b.setAttribute("aria-pressed","false");
+      b.onclick=function(){
+        var on=b.getAttribute("aria-pressed")==="true";
+        b.setAttribute("aria-pressed",on?"false":"true");
+        if(withNone&&!on)box.children[0].setAttribute("aria-pressed","false");
+      };
+      box.appendChild(b);
+    });
+  }
+  function coachSetChips(id,selected){
+    var box=$(id);if(!box)return;
+    Array.prototype.forEach.call(box.children,function(b){
+      b.setAttribute("aria-pressed",b.dataset.value&&selected.indexOf(b.dataset.value)>=0?"true":"false");
+    });
+    if(box.children.length&&!box.children[0].dataset.value&&!selected.length)
+      box.children[0].setAttribute("aria-pressed","true");
+  }
+  function coachGetChips(id){
+    var box=$(id),out=[];
+    if(box)Array.prototype.forEach.call(box.children,function(b){
+      if(b.dataset.value&&b.getAttribute("aria-pressed")==="true")out.push(b.dataset.value)});
+    return out;
+  }
+  function coachZonesSummaryText(a){
+    return "Tes zones privilégiées : "+(a.focusGroups.length?a.focusGroups.map(coachZoneLabel).join(", "):"aucune en particulier")
+      +" · Zones à éviter : "+(a.avoidGroups.length?a.avoidGroups.map(coachZoneLabel).join(", "):"aucune")
+      +" · Zones sensibles : "+(a.sensitiveZones.length?a.sensitiveZones.join(", "):"aucune")
+      +(a.sensitiveNote?" · Précision : « "+a.sensitiveNote+" »":"");
   }
   function drawCoach(){
     var c=data.coach;
@@ -4006,18 +4300,19 @@ create policy "own data" on public.user_data
     if(pr.profile&&pr.profile.age)bits.push(Math.round(pr.profile.age)+" ans");
     if(pr.goalKcal)bits.push("objectif "+nf(pr.goalKcal)+" kcal/jour");
     $("coachProfile").textContent=bits.length?"D'après ton profil : "+bits.join(" · ")+".":"Complète ton profil dans Suivi pour un programme encore plus adapté.";
-    ["coachFocus","coachAvoid"].forEach(function(id){
-      var sel=$(id);if(sel.options.length>1)return;
-      GROUPS.slice(1).forEach(function(g){var o=document.createElement("option");o.value=g;o.textContent=g;sel.appendChild(o)});
-    });
+    coachBuildChips("coachFocusChips",COACH_ZONE_VALUES,COACH_ZONE_VALUES.map(coachZoneLabel),false);
+    coachBuildChips("coachAvoidChips",COACH_ZONE_VALUES,COACH_ZONE_VALUES.map(coachZoneLabel),false);
+    coachBuildChips("coachSensitiveChips",COACH_SENSITIVE_VALUES,null,true);
     var editing=!a||!c.program.length||drawCoach.editing;
     $("coachForm").hidden=!editing;
     $("coachPlan").hidden=editing;
     if(editing){
+      if(!a){coachSetChips("coachFocusChips",[]);coachSetChips("coachAvoidChips",[]);coachSetChips("coachSensitiveChips",[])}
       if(a){
         $("coachName").value=a.name;$("coachGoal").value=a.goal;$("coachLevel").value=a.level;
         $("coachDays").value=String(a.days);$("coachEquip").value=a.equip;
-        $("coachFocus").value=a.focus;$("coachAvoid").value=a.avoid;$("coachLimits").value=a.limits;
+        coachSetChips("coachFocusChips",a.focusGroups);coachSetChips("coachAvoidChips",a.avoidGroups);
+        coachSetChips("coachSensitiveChips",a.sensitiveZones);$("coachSensitiveNote").value=a.sensitiveNote;
       }
       $("coachGenerate").textContent=a?"Mettre à jour mon programme":"Créer mon programme";
       return;
@@ -4030,6 +4325,11 @@ create policy "own data" on public.user_data
       +". Aujourd'hui : "+today.name+". Technique propre avant charge lourde.");
     $("coachWeek").textContent="Semaine en cours : "+Math.min(doneWeek,a.days)+"/"+a.days+" séance"+(a.days>1?"s":"")
       +" faite"+(doneWeek>1?"s":"")+" · prochaine séance après celle-ci : "+next.name+".";
+    var zs=$("coachZonesSummary");zs.textContent="";
+    var zp=document.createElement("p");zp.className="note";zp.textContent=coachZonesSummaryText(a);zs.appendChild(zp);
+    var zb=document.createElement("button");zb.type="button";zb.className="ghost";zb.textContent="Modifier mes zones";
+    zb.onclick=function(){drawCoach.editing=true;drawCoach();$("coachForm").scrollIntoView({behavior:"smooth"})};
+    zs.appendChild(zb);
     $("coachTodayTitle").textContent="Séance du jour : "+today.name;
     var box=$("coachToday");box.textContent="";
     var card=document.createElement("div");card.className="coachday today";
@@ -4043,13 +4343,11 @@ create policy "own data" on public.user_data
     card.appendChild(ul);box.appendChild(card);
     var prog=$("coachProgram");prog.textContent="";
     c.program.forEach(function(d,i){
-      var div=document.createElement("div");div.className="coachday"+(i===idx?" today":"");
-      var t=document.createElement("strong");t.textContent="Jour "+(i+1)+" · "+d.name+(i===idx?" (aujourd'hui)":"");div.appendChild(t);
-      var sm=document.createElement("small");sm.textContent=d.focus;div.appendChild(sm);
-      var u=document.createElement("ul");
-      d.ex.forEach(function(e){var li=document.createElement("li");li.textContent=coachExLine(e);u.appendChild(li)});
-      div.appendChild(u);prog.appendChild(div);
+      var line=document.createElement("p");
+      line.textContent="Jour "+(i+1)+" · "+d.name+(i===idx?" — aujourd'hui":"")+" · "+d.focus;
+      prog.appendChild(line);
     });
+    coachDrawChat();coachDrawMemory();
     var adv=[];
     if(pr.weight){
       var per=a.goal==="perte"||a.goal==="recomp"?2:a.goal==="muscle"||a.goal==="force"?1.8:1.6;
@@ -4063,7 +4361,10 @@ create policy "own data" on public.user_data
     }
     adv.push("Récupération : 7 à 9 h de sommeil et de l'eau tout au long de la journée, surtout les jours de séance.");
     adv.push("Progression : quand toutes les séries passent proprement, le coach ajoute un peu de charge ou une répétition la fois suivante.");
-    if(a.limits)adv.push("Prudence, tu m'as signalé : « "+a.limits+" ». Évite tout exercice qui réveille une douleur et adapte les charges.");
+    if(a.sensitiveZones.length||a.sensitiveNote)adv.push("Prudence, zones sensibles : "
+      +(a.sensitiveZones.length?a.sensitiveZones.join(", ").toLowerCase():"")
+      +(a.sensitiveNote?" (« "+a.sensitiveNote+" »)":"")
+      +". Le coach allège ou remplace les exercices qui les sollicitent fort. Évite tout exercice qui réveille une douleur, ce n'est pas un avis médical.");
     var ab=$("coachAdvice");ab.textContent="";
     adv.forEach(function(t){var p=document.createElement("p");p.className="note";p.textContent=t;ab.appendChild(p)});
   }
@@ -4075,9 +4376,17 @@ create policy "own data" on public.user_data
   };
   $("coachForm").addEventListener("submit",function(ev){
     ev.preventDefault();
+    var focusGroups=coachGetChips("coachFocusChips"),avoidGroups=coachGetChips("coachAvoidChips");
+    focusGroups=focusGroups.filter(function(g){return avoidGroups.indexOf(g)<0});
+    var sensitiveZones=coachGetChips("coachSensitiveChips");
+    var sensitiveNote=$("coachSensitiveNote").value.trim().slice(0,160);
     var answers={name:$("coachName").value.trim().slice(0,30),goal:$("coachGoal").value,level:$("coachLevel").value,
       days:clamp(parseInt($("coachDays").value,10),2,6,3),equip:$("coachEquip").value,
-      focus:$("coachFocus").value,avoid:$("coachAvoid").value,limits:$("coachLimits").value.trim().slice(0,160)};
+      focusGroups:focusGroups,avoidGroups:avoidGroups,sensitiveZones:sensitiveZones,sensitiveNote:sensitiveNote,
+      focus:focusGroups[0]||"",avoid:avoidGroups[0]||"",limits:sensitiveNote};
+    var mp=data.coach.memory.prefs;
+    mp.focusGroups=focusGroups.slice();mp.avoidGroups=avoidGroups.slice();mp.sensitiveZones=sensitiveZones.slice();
+    mp.focus=answers.focus;mp.avoid=answers.avoid;
     data.coach.answers=answers;
     data.coach.program=coachGenerate(answers);
     data.coach.nextIndex=0;data.coach.activeIndex=-1;data.coach.generatedAt=Date.now();
@@ -4087,13 +4396,27 @@ create policy "own data" on public.user_data
     $("gymMsg").textContent="Programme du coach créé : "+answers.days+" séances par semaine, objectif "+COACH_GOALS[answers.goal]+".";
   });
   $("coachEdit").onclick=function(){drawCoach.editing=true;drawCoach()};
+  $("coachChatForm").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var input=$("coachChatInput"),text=input.value.trim().slice(0,300);
+    if(!text)return;
+    input.value="";
+    var m=data.coach.memory;
+    m.chat.push({date:Date.now(),from:"me",text:text});
+    coachRemember(text,"message");
+    var reply=coachReply(text);
+    m.chat.push({date:Date.now(),from:"coach",text:reply});
+    if(m.chat.length>40)m.chat=m.chat.slice(-40);
+    data.coach.lastMessage=reply;
+    save();drawCoach();
+  });
   var armedCoach=false;
   $("coachStart").onclick=function(){
     var c=data.coach;if(!c.program.length)return;
     var idx=c.nextIndex%c.program.length,day=c.program[idx];
     if(data.draft.ex.length&&armedCoach!==idx){
       armedCoach=idx;
-      $("gymMsg").textContent="Tu as déjà une séance en cours. Retouche « Démarrer la séance du coach » pour la remplacer.";
+      $("gymMsg").textContent="Tu as déjà une séance en cours. Retouche « Démarrer la séance » pour la remplacer.";
       return;
     }
     armedCoach=false;c.activeIndex=idx;
@@ -4416,8 +4739,23 @@ create policy "own data" on public.user_data
   function cleanEx(a){if(!Array.isArray(a))return[];return a.filter(function(e){return e&&typeof e.n==="string"&&Array.isArray(e.sets)}).slice(0,50).map(function(e){var o={n:e.n.slice(0,50),sets:e.sets.filter(function(s){return s&&isFinite(+s.w)&&isFinite(+s.r)}).slice(0,50).map(function(s){return{w:num(Math.round(+s.w*10)/10,0,1000,0),r:num(Math.round(+s.r),0,3600,0),done:!!s.done}})};var pl=cleanPlan(e.plan);if(pl)o.plan=pl;if(typeof e.group==="string")o.group=e.group.slice(0,30);if(typeof e.equip==="string")o.equip=e.equip.slice(0,30);return o})}
   function cleanSessions(a){if(!Array.isArray(a))return[];return a.filter(function(s){return s&&Array.isArray(s.ex)&&isFinite(+s.d)}).slice(0,500).map(function(s){return{id:String(s.id||s.d),d:+s.d,name:String(s.name||"Séance").slice(0,60),duration:num(Math.round(+s.duration),0,86400,0),ex:cleanEx(s.ex)}})}
 
+  var COACH_ZONE_VALUES=["Pectoraux","Dos","Épaules","Biceps","Triceps","Jambes","Fessiers","Mollets","Abdos","Cardio / Full body"];
+  var COACH_SENSITIVE_VALUES=["Épaule","Coude","Poignet","Bas du dos","Genou","Cheville","Hanche","Nuque"];
+  function cleanZoneList(v,legacy,allowed){
+    var out=[];
+    if(Array.isArray(v))v.forEach(function(x){if(allowed.indexOf(x)>=0&&out.indexOf(x)<0)out.push(x)});
+    if(!out.length&&legacy&&allowed.indexOf(legacy)>=0)out.push(legacy);
+    return out.slice(0,allowed.length);
+  }
+  function sensitiveFromText(t){
+    var x=String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),out=[];
+    [["epaule","Épaule"],["coude","Coude"],["poignet","Poignet"],["bas du dos","Bas du dos"],["lombaire","Bas du dos"],
+     ["genou","Genou"],["cheville","Cheville"],["hanche","Hanche"],["nuque","Nuque"],["cou ","Nuque"]]
+     .forEach(function(m){if(x.indexOf(m[0])>=0&&out.indexOf(m[1])<0)out.push(m[1])});
+    return out;
+  }
   function cleanCoach(v){
-    var o={enabled:false,answers:null,program:[],adjustments:{},nextIndex:0,activeIndex:-1,lastMessage:"",generatedAt:0};
+    var o={enabled:false,answers:null,program:[],adjustments:{},nextIndex:0,activeIndex:-1,lastMessage:"",generatedAt:0,memory:{notes:[],prefs:{avoid:"",focus:"",avoidGroups:[],focusGroups:[],sensitiveZones:[],intensity:"",duration:"",equip:"",limits:[]},chat:[]}};
     if(!v||typeof v!=="object"||Array.isArray(v))return o;
     o.enabled=!!v.enabled;
     if(v.answers&&typeof v.answers==="object"){var a=v.answers;
@@ -4426,8 +4764,13 @@ create policy "own data" on public.user_data
         level:["debutant","intermediaire","avance"].indexOf(a.level)>=0?a.level:"debutant",
         days:num(Math.round(+a.days),2,6,3),
         equip:["salle","halteres","corps"].indexOf(a.equip)>=0?a.equip:"salle",
-        focus:String(a.focus||"").slice(0,30),avoid:String(a.avoid||"").slice(0,30),
-        limits:String(a.limits||"").slice(0,160)};}
+        focusGroups:cleanZoneList(a.focusGroups,a.focus,COACH_ZONE_VALUES),
+        avoidGroups:cleanZoneList(a.avoidGroups,a.avoid,COACH_ZONE_VALUES),
+        sensitiveZones:cleanZoneList(a.sensitiveZones,"",COACH_SENSITIVE_VALUES).concat(
+          Array.isArray(a.sensitiveZones)?[]:sensitiveFromText(a.limits)).filter(function(x,i,arr){return arr.indexOf(x)===i}),
+        sensitiveNote:String(a.sensitiveNote!=null?a.sensitiveNote:(a.limits||"")).slice(0,160)};
+      o.answers.focus=o.answers.focusGroups[0]||"";o.answers.avoid=o.answers.avoidGroups[0]||"";
+      o.answers.limits=o.answers.sensitiveNote;}
     if(Array.isArray(v.program))o.program=v.program.slice(0,6).filter(function(d){return d&&Array.isArray(d.ex)}).map(function(d){
       return{name:String(d.name||"Séance").slice(0,60),focus:String(d.focus||"").slice(0,80),
         ex:d.ex.slice(0,12).filter(function(e){return e&&typeof e.n==="string"}).map(function(e){
@@ -4441,8 +4784,25 @@ create policy "own data" on public.user_data
           reps:num(Math.round(+x.reps),-5,10,0),note:String(x.note||"").slice(0,160),date:num(+x.date,0,4102444800000,0)}});
     o.nextIndex=num(Math.round(+v.nextIndex),0,5,0);
     o.activeIndex=num(Math.round(+v.activeIndex),-1,5,-1);
-    o.lastMessage=String(v.lastMessage||"").slice(0,400);
+    o.lastMessage=String(v.lastMessage||"").slice(0,600);
     o.generatedAt=num(+v.generatedAt,0,4102444800000,0);
+    if(v.memory&&typeof v.memory==="object"&&!Array.isArray(v.memory)){
+      var m=v.memory,mp=(m.prefs&&typeof m.prefs==="object")?m.prefs:{};
+      o.memory={
+        notes:Array.isArray(m.notes)?m.notes.slice(-60).filter(function(n){return n&&typeof n.text==="string"}).map(function(n){
+          return{id:String(n.id||n.date||"").slice(0,40),date:num(+n.date,0,4102444800000,0),text:n.text.slice(0,300),kind:String(n.kind||"note").slice(0,30)}}):[],
+        prefs:{avoidGroups:cleanZoneList(mp.avoidGroups,mp.avoid,COACH_ZONE_VALUES),
+          focusGroups:cleanZoneList(mp.focusGroups,mp.focus,COACH_ZONE_VALUES),
+          sensitiveZones:cleanZoneList(mp.sensitiveZones,"",COACH_SENSITIVE_VALUES),
+          avoid:"",focus:"",
+          intensity:["light","normal","hard"].indexOf(mp.intensity)>=0?mp.intensity:"",
+          duration:["short","normal"].indexOf(mp.duration)>=0?mp.duration:"",
+          equip:["salle","halteres","corps"].indexOf(mp.equip)>=0?mp.equip:"",
+          limits:Array.isArray(mp.limits)?mp.limits.slice(-20).map(function(x){return String(x).slice(0,160)}):[]},
+        chat:Array.isArray(m.chat)?m.chat.slice(-40).filter(function(x){return x&&typeof x.text==="string"}).map(function(x){
+          return{date:num(+x.date,0,4102444800000,0),from:x.from==="me"?"me":"coach",text:x.text.slice(0,600)}}):[]};
+    }
+    o.memory.prefs.avoid=o.memory.prefs.avoidGroups[0]||"";o.memory.prefs.focus=o.memory.prefs.focusGroups[0]||"";
     return o;
   }
   function cleanKey(k,v){
