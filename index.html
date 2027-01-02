@@ -3157,6 +3157,18 @@ create policy "own data" on public.user_data
 #gym #gymPlusWrap>summary::-webkit-details-marker{display:none}
 #gym #gymPlusWrap>summary:after{content:"＋";color:var(--accent);font-size:1.2rem}
 #gym #gymPlusWrap[open]>summary:after{content:"−"}
+#gym .coachhead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+#gym .coachicons{display:flex;gap:12px;flex:none}
+#gym .coachicon{width:52px;height:52px;border-radius:50%;border:1px solid #3B2A66;background:linear-gradient(160deg,#241647,#120D24);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#gym .coachicon svg{width:25px;height:25px}
+#gym .coachicon:active{transform:scale(.96)}
+#gym .coachmenu,#gym .coachpanel{border:1px solid var(--hair);border-radius:20px;padding:14px;margin:14px 0;background:rgba(255,255,255,.025)}
+#gym .coachmenu{display:flex;flex-direction:column;gap:10px}
+#gym .coachmenu button{min-height:52px;border-radius:16px;text-align:left;padding:12px 16px}
+#gym .capq{margin:18px 0}
+#gym .capq .cap{display:block;margin-bottom:10px}
+#gym .capchips{display:flex;flex-wrap:wrap;gap:10px}
+#gym .capchips .coachchip{min-height:52px;padding:12px 18px;font-size:1rem}
 #gym #gymPlusWrap .sec{border:0;background:transparent;padding:14px 0;box-shadow:none}
 #gym #gymPlusWrap .sec+.sec{border-top:1px solid var(--hair);border-radius:0}
 
@@ -3170,10 +3182,41 @@ create policy "own data" on public.user_data
 
   <section class="sec coachcard" aria-label="Coach privé">
     <div class="coachhead">
-      <div><h2>Coach privé</h2><p class="note" id="coachState">Désactivé : l'onglet Muscu reste comme d'habitude.</p></div>
-      <label class="switch"><input type="checkbox" id="coachToggle" aria-label="Activer le Coach privé"><i></i></label>
+      <div><h2>Coach privé</h2><p class="note" id="coachState">Ton coach est là, toujours.</p></div>
+      <div class="coachicons">
+        <button type="button" class="coachicon" id="coachChatBtn" aria-label="Écrire à ton coach" title="Écrire à ton coach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></button>
+        <button type="button" class="coachicon" id="coachOptionsBtn" aria-label="Options du coach" title="Options du coach"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+      </div>
     </div>
-    <div id="coachBody" hidden>
+    <div class="coachmenu" id="coachOptions" hidden>
+      <button type="button" class="ghost" data-coach-opt="legs">Faire les jambes</button>
+      <button type="button" class="ghost" data-coach-opt="short">Séance courte</button>
+      <button type="button" class="ghost" data-coach-opt="hard">Plus dur</button>
+      <button type="button" class="ghost" data-coach-opt="easy">Plus facile</button>
+      <button type="button" class="ghost" data-coach-opt="goal">Changer d'objectif et mes zones</button>
+      <button type="button" class="ghost" data-coach-opt="capacity">Refaire le test de capacité et mon matériel</button>
+      <button type="button" class="ghost" data-coach-opt="memory">Ce que le coach retient de moi</button>
+    </div>
+    <div class="coachpanel" id="coachChatPanel" hidden>
+      <div class="coachlog" id="coachChatLog" aria-live="polite"></div>
+      <form class="coachsend" id="coachChatForm">
+        <input id="coachChatInput" placeholder="Écris à ton coach…" autocomplete="off" maxlength="300" aria-label="Message au coach">
+        <button type="submit" class="primary" id="coachChatSend">Envoyer</button>
+      </form>
+      <div id="coachMemoryWrap" hidden><h3>Ce que le coach retient de toi</h3><div id="coachMemory"></div></div>
+    </div>
+    <div id="coachBody">
+      <form class="coachform" id="coachCapacityForm" hidden>
+        <h3>Test de capacité</h3>
+        <p class="note">Quelques réponses rapides, et ton coach adapte tout : exercices, niveau et matériel.</p>
+        <div class="capq"><span class="cap">Combien de pompes peux-tu faire d'affilée ?</span><div class="capchips" id="capPushups" role="group" aria-label="Pompes"></div></div>
+        <div class="capq"><span class="cap">Et des tractions ?</span><div class="capchips" id="capPullups" role="group" aria-label="Tractions"></div></div>
+        <div class="capq"><span class="cap">Squats au poids du corps d'affilée ?</span><div class="capchips" id="capSquats" role="group" aria-label="Squats"></div></div>
+        <div class="capq"><span class="cap">Gainage, tu tiens combien de temps ?</span><div class="capchips" id="capPlank" role="group" aria-label="Gainage"></div></div>
+        <div class="capq"><span class="cap">Ton expérience en muscu ?</span><div class="capchips" id="capExperience" role="group" aria-label="Expérience"></div></div>
+        <div class="capq"><span class="cap">Qu'est-ce que tu as à la maison ? (plusieurs choix possibles)</span><div class="capchips" id="capEquipment" role="group" aria-label="Matériel à la maison"></div></div>
+        <button type="submit" class="primary" id="coachCapacitySave">Valider mon test</button>
+      </form>
       <form class="coachform" id="coachForm">
         <p class="note" id="coachProfile"></p>
         <label class="field"><span class="cap">Ton prénom (optionnel)</span><input id="coachName" autocomplete="given-name" placeholder="ex. Jay"></label>
@@ -3207,18 +3250,6 @@ create policy "own data" on public.user_data
         <button type="button" class="primary" id="coachStart">▶ Démarrer la séance</button>
         <button type="button" class="ghost" id="coachEdit">Modifier mes réponses</button>
         <details class="coachweek"><summary>Ton programme de la semaine</summary><div id="coachProgram"></div></details>
-        <details class="gymfold coachchat"><summary>Parler au coach</summary>
-          <p class="note">Dis-lui par exemple : « je suis fatigué », « évite les jambes », « séance courte », « focus pectoraux », « plus dur ». Il s'en souvient et ajuste ta séance.</p>
-          <div class="coachlog" id="coachChatLog" aria-live="polite"></div>
-          <form class="coachsend" id="coachChatForm">
-            <input id="coachChatInput" placeholder="Écris à ton coach…" autocomplete="off" maxlength="300" aria-label="Message au coach">
-            <button type="submit" class="primary" id="coachChatSend">Envoyer</button>
-          </form>
-        </details>
-        <details class="gymfold coachmemory">
-          <summary>Ce que le coach retient de toi</summary>
-          <div id="coachMemory"></div>
-        </details>
         <details class="gymfold"><summary>Conseils de ton coach</summary>
         <div id="coachAdvice"></div></details>
         <p class="note">Le Coach privé donne des conseils généraux d'entraînement, ce n'est pas un avis médical. En cas de douleur, arrête l'exercice et demande conseil à un professionnel de santé.</p>
@@ -3555,9 +3586,9 @@ create policy "own data" on public.user_data
   var LIB=[
   ["Développé couché","Pectoraux","Barre",4,8,120],["Développé incliné haltères","Pectoraux","Haltères",4,10,90],
   ["Développé décliné","Pectoraux","Barre",3,10,90],["Écarté poulie","Pectoraux","Poulie",3,12,60],
-  ["Écarté haltères","Pectoraux","Haltères",3,12,60],["Pompes","Pectoraux","Poids du corps",4,15,60],
+  ["Écarté haltères","Pectoraux","Haltères",3,12,60],["Pompes","Pectoraux","Poids du corps",4,15,60],["Pompes sur les genoux","Pectoraux","Poids du corps",3,10,60],["Pompes au mur","Pectoraux","Poids du corps",3,12,45],
   ["Pec deck","Pectoraux","Machine",3,12,60],["Développé machine guidée","Pectoraux","Machine",4,10,90],
-  ["Tractions","Dos","Poids du corps",4,8,120],["Tirage vertical","Dos","Poulie",4,10,90],
+  ["Tractions","Dos","Poids du corps",4,8,120],["Tractions assistées","Dos","Poids du corps",3,6,90],["Squat au poids du corps","Jambes","Poids du corps",3,15,60],["Tirage vertical","Dos","Poulie",4,10,90],
   ["Rowing barre","Dos","Barre",4,10,90],["Rowing haltère","Dos","Haltères",3,12,60],
   ["Tirage horizontal poulie","Dos","Poulie",3,12,60],["Soulevé de terre","Dos","Barre",4,6,180],
   ["Pull-over poulie","Dos","Poulie",3,12,60],["Rowing machine","Dos","Machine",3,12,60],
@@ -3628,9 +3659,9 @@ create policy "own data" on public.user_data
     return out;
   }
   function cleanCoach(v){
-    var o={enabled:false,answers:null,program:[],adjustments:{},nextIndex:0,activeIndex:-1,lastMessage:"",generatedAt:0,memory:{notes:[],prefs:{avoid:"",focus:"",avoidGroups:[],focusGroups:[],sensitiveZones:[],intensity:"",duration:"",equip:"",limits:[]},chat:[]}};
+    var o={enabled:true,capacity:null,answers:null,program:[],adjustments:{},nextIndex:0,activeIndex:-1,lastMessage:"",generatedAt:0,memory:{notes:[],prefs:{avoid:"",focus:"",avoidGroups:[],focusGroups:[],sensitiveZones:[],intensity:"",duration:"",equip:"",limits:[]},chat:[]}};
     if(!v||typeof v!=="object"||Array.isArray(v))return o;
-    o.enabled=!!v.enabled;
+    o.enabled=true;
     if(v.answers&&typeof v.answers==="object"){
       var a=v.answers;
       o.answers={name:String(a.name||"").slice(0,30),
@@ -3638,6 +3669,7 @@ create policy "own data" on public.user_data
         level:["debutant","intermediaire","avance"].indexOf(a.level)>=0?a.level:"debutant",
         days:clamp(Math.round(+a.days),2,6,3),
         equip:["salle","halteres","corps"].indexOf(a.equip)>=0?a.equip:"salle",
+        equipment:cleanZoneList(a.equipment,"",["rien","haltere1","halteres2","barre-traction","sac","poids","elastiques","banc","salle"]),
         focusGroups:cleanZoneList(a.focusGroups,a.focus,COACH_ZONE_VALUES),
         avoidGroups:cleanZoneList(a.avoidGroups,a.avoid,COACH_ZONE_VALUES),
         sensitiveZones:cleanZoneList(a.sensitiveZones,"",COACH_SENSITIVE_VALUES).concat(
@@ -3646,6 +3678,22 @@ create policy "own data" on public.user_data
       o.answers.focus=o.answers.focusGroups[0]||"";o.answers.avoid=o.answers.avoidGroups[0]||"";
       o.answers.limits=o.answers.sensitiveNote;
     }
+    if(v.capacity&&typeof v.capacity==="object"&&!Array.isArray(v.capacity)){var cp=v.capacity;
+      o.capacity={pushups:["0","1-5","6-15","16-30","30+"].indexOf(cp.pushups)>=0?cp.pushups:"",
+        pullups:["0","1-3","4-8","9+","sais-pas"].indexOf(cp.pullups)>=0?cp.pullups:"",
+        squats:["0-10","11-25","26-50","50+"].indexOf(cp.squats)>=0?cp.squats:"",
+        plank:["0-20s","20-45s","45-90s","90s+"].indexOf(cp.plank)>=0?cp.plank:"",
+        experience:["jamais","quelques-mois","1-an","plusieurs-annees"].indexOf(cp.experience)>=0?cp.experience:"",
+        equipment:cleanZoneList(cp.equipment,"",["rien","haltere1","halteres2","barre-traction","sac","poids","elastiques","banc","salle"]),
+        date:clamp(+cp.date,0,4102444800000,0)};}
+    if(v.capacity&&typeof v.capacity==="object"&&!Array.isArray(v.capacity)){var cp=v.capacity;
+      o.capacity={pushups:["0","1-5","6-15","16-30","30+"].indexOf(cp.pushups)>=0?cp.pushups:"",
+        pullups:["0","1-3","4-8","9+","sais-pas"].indexOf(cp.pullups)>=0?cp.pullups:"",
+        squats:["0-10","11-25","26-50","50+"].indexOf(cp.squats)>=0?cp.squats:"",
+        plank:["0-20s","20-45s","45-90s","90s+"].indexOf(cp.plank)>=0?cp.plank:"",
+        experience:["jamais","quelques-mois","1-an","plusieurs-annees"].indexOf(cp.experience)>=0?cp.experience:"",
+        equipment:cleanZoneList(cp.equipment,"",["rien","haltere1","halteres2","barre-traction","sac","poids","elastiques","banc","salle"]),
+        date:num(+cp.date,0,4102444800000,0)};}
     if(Array.isArray(v.program))o.program=v.program.slice(0,6).filter(function(d){return d&&Array.isArray(d.ex)}).map(function(d){
       return{name:String(d.name||"Séance").slice(0,60),focus:String(d.focus||"").slice(0,80),
         ex:d.ex.slice(0,12).filter(function(e){return e&&typeof e.n==="string"}).map(function(e){
@@ -4172,10 +4220,20 @@ create policy "own data" on public.user_data
     }catch(e){}
     return out;
   }
-  function coachAllowed(lib,equip){
-    if(equip==="salle")return true;
-    if(equip==="halteres")return lib[2]==="Haltères"||lib[2]==="Poids du corps";
-    return lib[2]==="Poids du corps";
+  function coachEquipment(answers){
+    var eq=(answers&&answers.equipment)||(data.coach.capacity&&data.coach.capacity.equipment)||[];
+    if(eq.length)return eq;
+    return answers&&answers.equip==="salle"?["salle"]:answers&&answers.equip==="halteres"?["halteres2"]:["rien"];
+  }
+  function coachAllowed(lib,equip,answers){
+    var eq=coachEquipment(answers||data.coach.answers);
+    if(lib[0]==="Tractions"||lib[0]==="Tractions assistées")
+      return eq.indexOf("salle")>=0||eq.indexOf("barre-traction")>=0;
+    if(eq.indexOf("salle")>=0)return true;
+    if(lib[2]==="Poids du corps")return true;
+    if(lib[2]==="Haltères")return ["haltere1","halteres2","sac","poids"].some(function(x){return eq.indexOf(x)>=0});
+    if(lib[2]==="Poulie")return eq.indexOf("elastiques")>=0;
+    return false;
   }
   function coachScheme(answers,lib){
     var unit=lib[6]==="s"?"s":"reps",sets=lib[3],reps=lib[4],rest=lib[5];
@@ -4209,6 +4267,10 @@ create policy "own data" on public.user_data
     return answers.level==="debutant"?10:20;
   }
   function coachPick(candidates,answers,used){
+    var cap=data.coach.capacity;
+    if(cap&&(cap.pushups==="0"||cap.pushups==="1-5"))
+      candidates=["Pompes sur les genoux","Pompes au mur"].concat(candidates);
+    if(cap&&cap.pullups==="0")candidates=["Tractions assistées"].concat(candidates);
     /* Alternative douce du même groupe si tous les candidats sollicitent une zone sensible */
     var firstLib=candidates.length?libFind(candidates[0]):null;
     if(firstLib&&(answers.sensitiveZones||[]).length){
@@ -4220,7 +4282,9 @@ create policy "own data" on public.user_data
     for(var i=0;i<candidates.length;i++){
       var lib=libFind(candidates[i]);if(!lib)continue;
       if(used[lib[0].toLowerCase()])continue;
-      if(!coachAllowed(lib,answers.equip))continue;
+      if(cap&&cap.pushups==="0"&&(lib[0]==="Pompes"||lib[0]==="Pompes diamant"||lib[0]==="Dips"))continue;
+      if(cap&&cap.pullups==="0"&&lib[0]==="Tractions")continue;
+      if(!coachAllowed(lib,answers.equip,answers))continue;
       if((answers.avoidGroups||[]).indexOf(lib[1])>=0)continue;
       var hard=coachSensitiveHits(lib,answers);
       if(pass===0&&hard.length)continue; /* d'abord les alternatives plus douces */
@@ -4236,8 +4300,13 @@ create policy "own data" on public.user_data
         if(load>0)load=Math.round(load*0.8*2)/2;
         cue+=" Zone sensible ("+(hard.length?hard:soft).join(", ").toLowerCase()+") : charge allégée, amplitude confortable, arrête si ça fait mal.";
       }
+      var repsOut=clamp(sc.reps+(adj?adj.reps:0),1,3600,sc.reps);
+      if(cap&&(lib[0]==="Pompes sur les genoux"||lib[0]==="Pompes au mur"))repsOut=cap.pushups==="0"?8:12;
+      if(cap&&lib[0]==="Pompes"&&cap.pushups==="1-5")repsOut=Math.min(repsOut,5);
+      if(cap&&lib[0]==="Tractions assistées")repsOut=5;
+      if(cap&&lib[0]==="Gainage")repsOut={"0-20s":20,"20-45s":30,"45-90s":45,"90s+":60}[cap.plank]||repsOut;
       return{n:lib[0],group:lib[1],equip:lib[2],sets:sets,
-        reps:clamp(sc.reps+(adj?adj.reps:0),1,3600,sc.reps),rest:rest,unit:sc.unit,
+        reps:repsOut,rest:rest,unit:sc.unit,
         load:load,cue:cue};
     }}
     return null;
@@ -4264,10 +4333,10 @@ create policy "own data" on public.user_data
     var P={
       push:[["Développé couché","Pompes"],["Développé incliné haltères","Pompes"],["Développé épaules haltères","Pompes diamant"],["Élévations latérales","Pompes"],["Dips","Pompes diamant"],["Extension triceps poulie","Extension haltère au-dessus de la tête","Pompes diamant"]],
       pull:[["Tractions","Tirage vertical","Rowing haltère"],["Rowing barre","Rowing haltère"],["Tirage vertical","Tractions","Rowing haltère"],["Pull-over poulie","Oiseau haltères"],["Curl biceps barre","Curl haltères"],["Curl marteau","Curl haltères"]],
-      legs:[["Squat","Goblet squat","Fentes haltères"],["Presse à cuisses","Fentes haltères","Step-up haltères"],["Soulevé de terre roumain","Hip thrust","Pont fessier"],["Leg extension","Squat bulgare","Fentes haltères"],["Leg curl","Pont fessier"],["Mollets debout","Mollets haltères debout"]],
-      full:[["Squat","Goblet squat","Fentes haltères"],["Développé couché","Pompes"],["Rowing barre","Rowing haltère","Tractions"],["Développé épaules haltères","Pompes diamant"],["Hip thrust","Pont fessier"],["Gainage"]],
+      legs:[["Squat","Goblet squat","Fentes haltères","Squat au poids du corps"],["Presse à cuisses","Fentes haltères","Step-up haltères"],["Soulevé de terre roumain","Hip thrust","Pont fessier"],["Leg extension","Squat bulgare","Fentes haltères"],["Leg curl","Pont fessier"],["Mollets debout","Mollets haltères debout"]],
+      full:[["Squat","Goblet squat","Fentes haltères","Squat au poids du corps"],["Développé couché","Pompes"],["Rowing barre","Rowing haltère","Tractions"],["Développé épaules haltères","Pompes diamant"],["Hip thrust","Pont fessier"],["Gainage"]],
       upper:[["Développé couché","Pompes"],["Tractions","Tirage vertical","Rowing haltère"],["Développé épaules haltères","Pompes diamant"],["Rowing haltère","Rowing barre"],["Curl haltères"],["Extension triceps poulie","Pompes diamant"]],
-      lower:[["Hip thrust","Pont fessier"],["Squat","Goblet squat","Presse à cuisses"],["Fentes haltères","Step-up haltères"],["Soulevé de terre roumain","Pont fessier"],["Abduction machine","Pont fessier"],["Mollets assis","Mollets haltères debout"]]
+      lower:[["Hip thrust","Pont fessier"],["Squat","Goblet squat","Presse à cuisses","Squat au poids du corps"],["Fentes haltères","Step-up haltères"],["Soulevé de terre roumain","Pont fessier"],["Abduction machine","Pont fessier"],["Mollets assis","Mollets haltères debout"]]
     };
     var splits={
       2:[["Full body A","Tout le corps",P.full],["Full body B","Tout le corps",P.full]],
@@ -4341,7 +4410,7 @@ create policy "own data" on public.user_data
   function coachReply(raw){
     var c=data.coach,a=c.answers,m=c.memory,t=coachNorm(raw),group=coachGroupIn(t),pr=coachProfile();
     var name=a&&a.name?" "+a.name:"";
-    if(!a||!c.program.length)return "Active d'abord ton programme avec le questionnaire ci-dessus, ensuite je pourrai ajuster tes séances.";
+    if(!a||!c.program.length)return "Fais d'abord ton test de capacité et réponds à mes quelques questions, ensuite je pourrai ajuster tes séances.";
     if(/fatigu|creve|epuise|pas dormi|mal dormi/.test(t)){
       m.prefs.intensity="light";
       coachTodayEx().forEach(function(e){e.sets=Math.max(2,e.sets-1);if(e.load>0)e.load=Math.round(e.load*0.85*2)/2;e.rest=Math.min(300,e.rest+30)});
@@ -4460,15 +4529,51 @@ create policy "own data" on public.user_data
       +" · Zones sensibles : "+(a.sensitiveZones.length?a.sensitiveZones.join(", "):"aucune")
       +(a.sensitiveNote?" · Précision : « "+a.sensitiveNote+" »":"");
   }
+  function coachBuildSingle(id,values,labels){
+    var box=$(id);if(!box||box.children.length)return;
+    values.forEach(function(v,i){
+      var b=document.createElement("button");b.type="button";b.className="coachchip";
+      b.textContent=labels[i];b.dataset.value=v;b.setAttribute("aria-pressed","false");
+      b.onclick=function(){Array.prototype.forEach.call(box.children,function(x){x.setAttribute("aria-pressed","false")});
+        b.setAttribute("aria-pressed","true")};
+      box.appendChild(b);
+    });
+  }
+  function coachGetSingle(id){var v=coachGetChips(id);return v[0]||""}
+  function coachSetSingle(id,value){
+    var box=$(id);if(!box)return;
+    Array.prototype.forEach.call(box.children,function(b){b.setAttribute("aria-pressed",b.dataset.value===value?"true":"false")});
+  }
+  var COACH_EQUIPMENT=[["rien","Rien du tout"],["haltere1","1 haltère"],["halteres2","2 haltères"],["barre-traction","Barre de traction"],["sac","Sac lesté / sac à dos"],["poids","Poids / disques"],["elastiques","Élastiques"],["banc","Banc"],["salle","Salle de sport"]];
+  function coachBuildCapacity(){
+    coachBuildSingle("capPushups",["0","1-5","6-15","16-30","30+"],["0","1 à 5","6 à 15","16 à 30","30 et +"]);
+    coachBuildSingle("capPullups",["0","1-3","4-8","9+","sais-pas"],["0","1 à 3","4 à 8","9 et +","Je sais pas"]);
+    coachBuildSingle("capSquats",["0-10","11-25","26-50","50+"],["0 à 10","11 à 25","26 à 50","50 et +"]);
+    coachBuildSingle("capPlank",["0-20s","20-45s","45-90s","90s+"],["Moins de 20 s","20 à 45 s","45 à 90 s","Plus de 90 s"]);
+    coachBuildSingle("capExperience",["jamais","quelques-mois","1-an","plusieurs-annees"],["Jamais","Quelques mois","Environ 1 an","Plusieurs années"]);
+    coachBuildChips("capEquipment",COACH_EQUIPMENT.map(function(x){return x[0]}),COACH_EQUIPMENT.map(function(x){return x[1]}),false);
+    var cap=data.coach.capacity;
+    if(cap){coachSetSingle("capPushups",cap.pushups);coachSetSingle("capPullups",cap.pullups);
+      coachSetSingle("capSquats",cap.squats);coachSetSingle("capPlank",cap.plank);
+      coachSetSingle("capExperience",cap.experience);coachSetChips("capEquipment",cap.equipment);}
+  }
+  function coachLevelFromCapacity(cap){
+    var score=0;
+    score+={"0":0,"1-5":1,"6-15":2,"16-30":3,"30+":4}[cap.pushups]||0;
+    score+={"0":0,"1-3":1,"4-8":2,"9+":3,"sais-pas":0}[cap.pullups]||0;
+    score+={"jamais":0,"quelques-mois":1,"1-an":2,"plusieurs-annees":3}[cap.experience]||0;
+    return score>=7?"avance":score>=3?"intermediaire":"debutant";
+  }
   function drawCoach(){
-    var c=data.coach;
-    $("coachToggle").checked=c.enabled;
-    $("coachBody").hidden=!c.enabled;
-    $("coachState").textContent=c.enabled
-      ?"Activé."
-      :"Désactivé.";
-    var extras=$("coachPlusExtras");if(extras)extras.hidden=!c.enabled;
-    if(!c.enabled)return;
+    var c=data.coach;c.enabled=true;
+    $("coachBody").hidden=false;
+    $("coachState").textContent="Ton coach est là, toujours.";
+    var extras=$("coachPlusExtras");if(extras)extras.hidden=false;
+    coachBuildCapacity();
+    var showCapacity=!c.capacity||drawCoach.capacity;
+    $("coachCapacityForm").hidden=!showCapacity;
+    if(showCapacity){$("coachForm").hidden=true;$("coachPlan").hidden=true;if(extras)extras.hidden=true;
+      $("coachState").textContent="D'abord, ton test de capacité.";return;}
     var pr=coachProfile(),a=c.answers;
     var bits=[];
     if(pr.weight)bits.push("poids actuel "+kg(pr.weight)+" kg");
@@ -4481,6 +4586,9 @@ create policy "own data" on public.user_data
     coachBuildChips("coachAvoidChips",COACH_ZONE_VALUES,COACH_ZONE_VALUES.map(coachZoneLabel),false);
     coachBuildChips("coachSensitiveChips",COACH_SENSITIVE_VALUES,null,true);
     var editing=!a||!c.program.length||drawCoach.editing;
+    if(editing&&!a&&c.capacity){$("coachLevel").value=coachLevelFromCapacity(c.capacity);
+      $("coachEquip").value=c.capacity.equipment.indexOf("salle")>=0?"salle":
+        ["haltere1","halteres2","sac","poids"].some(function(x){return c.capacity.equipment.indexOf(x)>=0})?"halteres":"corps";}
     $("coachForm").hidden=!editing;
     $("coachPlan").hidden=editing;
     if(extras)extras.hidden=editing;
@@ -4555,12 +4663,61 @@ create policy "own data" on public.user_data
     var ab=$("coachAdvice");ab.textContent="";
     adv.forEach(function(t){var p=document.createElement("p");p.className="note";p.textContent=t;ab.appendChild(p)});
   }
-  $("coachToggle").onchange=function(){
-    data.coach.enabled=this.checked;
-    if(this.checked&&data.coach.answers&&data.coach.program.length)drawCoach.editing=false;
-    save();drawCoach();
-    if(this.checked)$("coachBody").scrollIntoView({behavior:"smooth"});
+  $("coachChatBtn").onclick=function(){
+    var p=$("coachChatPanel");p.hidden=!p.hidden;$("coachOptions").hidden=true;
+    if(!p.hidden){coachDrawChat();coachDrawMemory();$("coachChatInput").focus()}
   };
+  $("coachOptionsBtn").onclick=function(){
+    var m=$("coachOptions");m.hidden=!m.hidden;$("coachChatPanel").hidden=true;
+  };
+  document.querySelectorAll("[data-coach-opt]").forEach(function(b){
+    b.onclick=function(){
+      var opt=b.dataset.coachOpt;$("coachOptions").hidden=true;
+      if(opt==="capacity"){drawCoach.capacity=true;drawCoach();$("coachCapacityForm").scrollIntoView({behavior:"smooth"});return}
+      if(opt==="goal"){drawCoach.editing=true;drawCoach();$("coachForm").scrollIntoView({behavior:"smooth"});return}
+      if(opt==="memory"){$("coachChatPanel").hidden=false;$("coachMemoryWrap").hidden=false;coachDrawChat();coachDrawMemory();return}
+      if(!data.coach.answers||!data.coach.program.length){$("gymMsg").textContent="Fais d'abord ton test de capacité, ton coach s'occupe du reste.";return}
+      if(opt==="legs"){
+        var idx=data.coach.program.findIndex(function(d){return /legs|bas du corps/i.test(d.name)});
+        if(idx>=0)data.coach.nextIndex=idx;
+        else{coachAddZones(data.coach.answers.focusGroups,["Jambes"]);coachRegen()}
+        data.coach.lastMessage="D'accord, aujourd'hui on fait les jambes. On commence doucement, technique propre.";
+      }
+      if(opt==="short"||opt==="hard"||opt==="easy"){
+        var reply=coachReply(opt==="short"?"séance courte":opt==="hard"?"plus dur":"je suis fatigué");
+        data.coach.memory.chat.push({date:Date.now(),from:"coach",text:reply});
+        data.coach.lastMessage=reply;
+      }
+      save();drawCoach();
+    };
+  });
+  $("coachCapacityForm").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var equipment=coachGetChips("capEquipment");
+    if(equipment.indexOf("rien")>=0&&equipment.length>1)equipment=equipment.filter(function(x){return x!=="rien"});
+    if(!equipment.length)equipment=["rien"];
+    var cap={pushups:coachGetSingle("capPushups"),pullups:coachGetSingle("capPullups"),
+      squats:coachGetSingle("capSquats"),plank:coachGetSingle("capPlank"),
+      experience:coachGetSingle("capExperience"),equipment:equipment,date:Date.now()};
+    if(!cap.pushups||!cap.pullups||!cap.squats||!cap.plank||!cap.experience){
+      $("gymMsg").textContent="Réponds à chaque question du test, ton coach a besoin de tout pour bien t'adapter.";return}
+    data.coach.capacity=cap;data.coach.enabled=true;drawCoach.capacity=false;
+    var level=coachLevelFromCapacity(cap);
+    var equip=equipment.indexOf("salle")>=0?"salle":
+      ["haltere1","halteres2","sac","poids"].some(function(x){return equipment.indexOf(x)>=0})?"halteres":"corps";
+    if(data.coach.answers){
+      data.coach.answers.level=level;data.coach.answers.equip=equip;data.coach.answers.equipment=equipment.slice();
+      coachRegen();
+      data.coach.lastMessage="Test de capacité enregistré : niveau "+({debutant:"débutant",intermediaire:"intermédiaire",avance:"avancé"}[level])
+        +", matériel pris en compte. Ton programme est adapté"
+        +(cap.pushups==="0"?" (pompes sur les genoux pour commencer)":"")
+        +(equipment.indexOf("barre-traction")>=0?" (tractions au programme grâce à ta barre)":"")+".";
+      drawCoach.editing=false;
+    }else drawCoach.editing=true;
+    coachRemember("Test de capacité : pompes "+cap.pushups+", tractions "+cap.pullups+", matériel "+equipment.join(", "),"capacity");
+    save();drawCoach();
+    $("gymMsg").textContent="Test de capacité enregistré, ton coach adapte ton programme.";
+  });
   $("coachForm").addEventListener("submit",function(ev){
     ev.preventDefault();
     var focusGroups=coachGetChips("coachFocusChips"),avoidGroups=coachGetChips("coachAvoidChips");
@@ -4569,6 +4726,7 @@ create policy "own data" on public.user_data
     var sensitiveNote=$("coachSensitiveNote").value.trim().slice(0,160);
     var answers={name:$("coachName").value.trim().slice(0,30),goal:$("coachGoal").value,level:$("coachLevel").value,
       days:clamp(parseInt($("coachDays").value,10),2,6,3),equip:$("coachEquip").value,
+      equipment:data.coach.capacity?data.coach.capacity.equipment.slice():[],
       focusGroups:focusGroups,avoidGroups:avoidGroups,sensitiveZones:sensitiveZones,sensitiveNote:sensitiveNote,
       focus:focusGroups[0]||"",avoid:avoidGroups[0]||"",limits:sensitiveNote};
     var mp=data.coach.memory.prefs;
@@ -4952,15 +5110,16 @@ create policy "own data" on public.user_data
     return out;
   }
   function cleanCoach(v){
-    var o={enabled:false,answers:null,program:[],adjustments:{},nextIndex:0,activeIndex:-1,lastMessage:"",generatedAt:0,memory:{notes:[],prefs:{avoid:"",focus:"",avoidGroups:[],focusGroups:[],sensitiveZones:[],intensity:"",duration:"",equip:"",limits:[]},chat:[]}};
+    var o={enabled:true,capacity:null,answers:null,program:[],adjustments:{},nextIndex:0,activeIndex:-1,lastMessage:"",generatedAt:0,memory:{notes:[],prefs:{avoid:"",focus:"",avoidGroups:[],focusGroups:[],sensitiveZones:[],intensity:"",duration:"",equip:"",limits:[]},chat:[]}};
     if(!v||typeof v!=="object"||Array.isArray(v))return o;
-    o.enabled=!!v.enabled;
+    o.enabled=true;
     if(v.answers&&typeof v.answers==="object"){var a=v.answers;
       o.answers={name:String(a.name||"").slice(0,30),
         goal:["perte","muscle","recomp","force","endurance"].indexOf(a.goal)>=0?a.goal:"muscle",
         level:["debutant","intermediaire","avance"].indexOf(a.level)>=0?a.level:"debutant",
         days:num(Math.round(+a.days),2,6,3),
         equip:["salle","halteres","corps"].indexOf(a.equip)>=0?a.equip:"salle",
+        equipment:cleanZoneList(a.equipment,"",["rien","haltere1","halteres2","barre-traction","sac","poids","elastiques","banc","salle"]),
         focusGroups:cleanZoneList(a.focusGroups,a.focus,COACH_ZONE_VALUES),
         avoidGroups:cleanZoneList(a.avoidGroups,a.avoid,COACH_ZONE_VALUES),
         sensitiveZones:cleanZoneList(a.sensitiveZones,"",COACH_SENSITIVE_VALUES).concat(
